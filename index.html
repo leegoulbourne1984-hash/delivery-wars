@@ -1458,9 +1458,10 @@ const LEVEL_RIVAL={morleys:'justeat',kingkebab:'royalmail',smashburger:'doordash
 const CAMP={};   // rider id -> Set of street indexes collected this session (one campaign per rider; not saved yet)
 const campSet=()=>{const id=ROSTER[sel].id;return CAMP[id]||(CAMP[id]=new Set())};
 const lvDone_=()=>[...campSet()];
-const homeLevel=()=>{const id=ROSTER[sel].id;return LEVELS.findIndex(L=>LEVEL_RIVAL[L.id]===id)};
+const ownStreet=()=>{const id=ROSTER[sel].id;return LEVELS.findIndex(L=>LEVEL_RIVAL[L.id]===id)};const homeLevel=()=>-1;   // no locked home turf any more
+let HOMER=null;const homeRival=()=>{if(!HOMER||HOMER.s!==sel){let k;do{k=Math.random()*ROSTER.length|0}while(k===sel&&ROSTER.length>1);HOMER={s:sel,k}}return HOMER.k};
 const campTotal=()=>LEVELS.length-(homeLevel()>=0?1:0);
-const rivalIdx=i=>ROSTER.findIndex(c=>c.id===LEVEL_RIVAL[LEVELS[i].id]);
+const rivalIdx=i=>{const r=ROSTER.findIndex(c=>c.id===LEVEL_RIVAL[LEVELS[i].id]);return r===sel?homeRival():r};   // own street: random rival
 function nextOpen(from){const n=LEVELS.length,h=homeLevel(),d=campSet();for(let k=1;k<=n;k++){const i=((from+k)%n+n)%n;if(i!==h&&!d.has(i))return i}return -1}   // next uncollected street in number order, wrapping round
 const cardStep=()=>MAP.cw+MAP.gap;
 function mapOpen(){return LEVELS.length-1}   // Lee: every level unlocked, play any of them
@@ -1551,7 +1552,7 @@ function mapStep(d){const c=LVLS.cur,vt=Math.round(LVLS.vt),h=homeLevel();   // 
 function mapTick(dt){if(G.scr!='lvl'||LVLS.drag)return;const d=LVLS.vt-LVLS.v;if(Math.abs(d)<.001){if(LVLS.v!==LVLS.vt){LVLS.v=LVLS.vt;mapPlace()}return}
   LVLS.v+=d*Math.min(1,dt*9);mapPlace()}   // smooth slide
 function lvlGo(i){if(LVLS.busy)return;startLevel(i)}
-function startLevel(i){if(i<0||i>=LEVELS.length||i===homeLevel())return;LVLS.busy=1;LVLS.last=i;snd('rd');setLevel(i);opp=rivalIdx(i);   // Lee: no VS screen, straight into round 1
+function startLevel(i){if(i<0||i>=LEVELS.length||i===homeLevel())return;LVLS.busy=1;LVLS.last=i;snd('rd');setLevel(i);opp=rivalIdx(i);if(i===ownStreet())HOMER=null;   // next visit rolls a new random rival   // Lee: no VS screen, straight into round 1
   lvReady(()=>playMatch())}
 addEventListener('keydown',e=>{if(G.scr!='lvl')return;const k=e.key;
   if(k=='ArrowRight'||k=='d')mapStep(1);else if(k=='ArrowLeft'||k=='a')mapStep(-1);
