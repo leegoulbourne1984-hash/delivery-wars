@@ -13,12 +13,12 @@
   "theme_color": "#0b0a2e",
   "icons": [
     {
-      "src": "icons/icon-192-scooter.png",
+      "src": "icons/icon-192-plainbag.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icons/icon-512-scooter.png",
+      "src": "icons/icon-512-plainbag.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
