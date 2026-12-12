@@ -234,6 +234,18 @@ body.f #tc{display:flex}
 @keyframes chd{50%{translate:0 3px;opacity:.55}}@keyframes chu{50%{translate:0 -3px;opacity:.55}}
 #idup.hid,#iddn.hid{opacity:0;pointer-events:none}
 #ids .idc.p1{filter:grayscale(.8) brightness(.5);cursor:default}
+/* ===== driver select v6 (Lee's grid mockup) ===== */
+#s5{display:none!important}
+#g6{position:absolute;pointer-events:auto;display:grid;grid-template-columns:repeat(3,var(--fw));grid-auto-rows:var(--fh);z-index:2;touch-action:none}
+#g6 .f6{position:relative;border-radius:14%/11%;padding:var(--bd);box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(145deg,#ffffff,#c9d0d8 22%,#8a949f 48%,#eef2f5 70%,#7b8590);box-shadow:0 4px 10px #0009,inset 0 1px 0 #fff;transition:transform .18s,box-shadow .2s}
+#g6 .f6 div{position:relative;width:100%;height:100%;border-radius:11%/8.5%;overflow:hidden;background:linear-gradient(#2a64e0,#0f2f8f);box-shadow:inset 0 2px 4px #000a,inset 0 -1px 0 #fff6}
+#g6 .f6 img{position:absolute;left:50%;top:4%;width:112%;transform:translateX(-50%);height:auto;pointer-events:none}
+#g6 .f6.cur{background:linear-gradient(145deg,#fff6c4,#ffd23f 25%,#c88a00 50%,#ffe680 72%,#b37400);box-shadow:0 0 12px #ffd23fcc,0 0 26px #ffb80088,0 4px 10px #0009;transform:scale(1.05);z-index:2}
+#ok6{position:absolute;pointer-events:auto;z-index:3;border:0;padding:0;border-radius:50%;cursor:pointer;background:linear-gradient(#ffe45a,#ffbf00);box-shadow:0 0 0 3px #1b1b1b,0 0 0 5px #ffe45a,0 4px 0 5px #8a6400,0 0 16px #ffd23f99;
+  -webkit-tap-highlight-color:transparent;animation:cfp 1.3s ease-in-out infinite}
+#ok6::before{content:"";position:absolute;left:28%;top:20%;width:24%;height:44%;border:solid #151515;border-width:0 6px 6px 0;transform:rotate(45deg)}
+#ok6.off{animation:none;filter:grayscale(.8) brightness(.6)}
 /* ===== driver select v5 (Lee's mockup) ===== */
 #spanel,#idw,#go{display:none!important}
 #s5{position:absolute;inset:0;pointer-events:none;font-family:"Lilita One",Bangers,Impact,sans-serif;z-index:2}
@@ -355,7 +367,7 @@ body.paused #tc{opacity:.3}body.paused #tc *{pointer-events:none!important}
 <div id="sbg"><div class="bl"></div><div id="sbw"><img id="sbi" alt=""></div></div>
 <canvas id="c"></canvas><canvas id="elx"></canvas>
 <div id="title" class="s on"><div id="tbg"></div><div id="tw"><img id="ti" alt="Delivery Wars"><button id="pl" aria-label="Play now"><img id="pi" alt=""></button></div><div id="ld">Loading fighters…</div></div>
-<div id="sel" class="s"><div id="sw"><button id="bk" aria-label="Back">&#8249;</button><div id="spanel"><div id="srole">PLAYER 1</div><div id="snm"></div><div id="sco"></div><div id="scls"></div><div id="sstats"></div></div><div id="cards"></div><div class="pg" id="pgL"></div><div class="pg" id="pgR"></div><div id="dots"></div><button class="hit" id="go" aria-label="Select driver"><img id="goi" alt=""></button></div><div id="s5"><div id="ap"><img class="apt" id="apt" alt="Attributes"><div id="aprows"></div></div><img id="s5id" alt=""><div id="pcw"><button id="pcl" class="pca" aria-label="Previous"></button><div id="pcv"><div id="pct"></div></div><button id="pcr" class="pca" aria-label="Next"></button></div><div id="pcd"></div><button id="cf" aria-label="Choose fighter"><span>// CHOOSE FIGHTER //</span></button></div><div id="idw"><div id="ids"></div><div id="idbar"><b></b></div><i id="idup"></i><i id="iddn"></i></div></div>
+<div id="sel" class="s"><div id="sw"><button id="bk" aria-label="Back">&#8249;</button><div id="spanel"><div id="srole">PLAYER 1</div><div id="snm"></div><div id="sco"></div><div id="scls"></div><div id="sstats"></div></div><div id="cards"></div><div class="pg" id="pgL"></div><div class="pg" id="pgR"></div><div id="dots"></div><button class="hit" id="go" aria-label="Select driver"><img id="goi" alt=""></button></div><div id="g6"></div><button id="ok6" aria-label="Choose this driver"></button><div id="s5"><div id="ap"><img class="apt" id="apt" alt="Attributes"><div id="aprows"></div></div><img id="s5id" alt=""><div id="pcw"><button id="pcl" class="pca" aria-label="Previous"></button><div id="pcv"><div id="pct"></div></div><button id="pcr" class="pca" aria-label="Next"></button></div><div id="pcd"></div><button id="cf" aria-label="Choose fighter"><span>// CHOOSE FIGHTER //</span></button></div><div id="idw"><div id="ids"></div><div id="idbar"><b></b></div><i id="idup"></i><i id="iddn"></i></div></div>
 <div id="lvl" class="s"><canvas id="mapc"></canvas><div id="mapw"><img id="mlogo" alt="Delivery Wars"><div id="mban">LEVEL SELECT</div><div id="mprog"></div><button id="mback" aria-label="Back">&#8249;</button><button class="marr" id="mprev" aria-label="Previous level" style="transform:scaleX(-1)"><svg viewBox="0 0 10 10"><path d="M3 1 L8 5 L3 9 Z" fill="#c9d3ff"/></svg></button><button class="marr" id="mnext" aria-label="Next level"><svg viewBox="0 0 10 10"><path d="M3 1 L8 5 L3 9 Z" fill="#ffd23f"/></svg></button><div id="mwin"><div id="mtrack"></div></div><div id="mcard"><div id="mframe"></div><div id="mptr"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M50 3 L97 50 L3 50 Z" fill="#f6c500" stroke="#120a00" stroke-width="5" stroke-linejoin="round"/><path d="M0 50 L100 50" stroke="#f6c500" stroke-width="8"/></svg></div><div id="mrow"><div class="sec" id="ms1"><img id="mitem" alt=""><div class="bt" id="mshop"></div></div><i class="dv"></i><div class="sec" id="ms2"><img id="mbox" alt=""><div class="bt" id="mriv"></div></div><i class="dv"></i><div class="sec" id="ms3"><img id="mcoin" alt=""><div class="bt" id="mcash"></div></div><button id="mplay" aria-label="Fight"><img id="mfight" alt="FIGHT"></button></div><div class="bt" id="mtest"></div></div></div></div>
 <div id="cnp"></div>
 <div id="vs"><b id="vs1"></b><i>VS</i><b id="vs2"></b></div>
@@ -1526,6 +1538,24 @@ function idsShow(){const box=$('ids'),c=box&&box.querySelector('.idc.cur');if(!c
 function idsBar(){const box=$('ids'),tr=$('idbar');if(!box||!tr)return;const sh=box.scrollHeight,chh=box.clientHeight,st=box.scrollTop,max=Math.max(1,sh-chh),th=tr.clientHeight,
   bh=Math.max(18,th*Math.min(1,chh/sh));tr.firstChild.style.height=bh+'px';tr.firstChild.style.transform='translateY('+((th-bh)*Math.min(1,st/max))+'px)';
   $('idup').classList.toggle('hid',st<=4);$('iddn').classList.toggle('hid',st>=max-4)}
+// ---- driver select v6: 3x4 portrait grid ----
+function g6Build(){const g=$('g6');if(g.firstChild)return;ROSTER.forEach((c,i)=>{const f=document.createElement('div');f.className='f6';f.dataset.i=i;
+    f.innerHTML='<div><img alt=""></div>';f.querySelector('img').src=ASSET['PORT_'+c.id.toUpperCase()]||'';g.appendChild(f)});
+  // tap or swipe across the portraits: whichever frame is under the finger becomes the pick
+  const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),f=el&&el.closest&&el.closest('.f6');if(f){const i=+f.dataset.i;if(i!==SEL.cur){selPreview(i);g.dataset.moved=1}}};
+  g.addEventListener('pointerdown',e=>{const el=document.elementFromPoint(e.clientX,e.clientY),f=el&&el.closest&&el.closest('.f6');g.dataset.again=(f&&+f.dataset.i===SEL.cur)?1:'';delete g.dataset.moved;at(e);g.dataset.drag=1});
+  g.addEventListener('pointerup',e=>{if(g.dataset.again&&!g.dataset.moved&&F[SEL.cur])$('go').click();g.dataset.again=''});   // Lee: a second tap on the gold portrait confirms too
+  g.addEventListener('pointermove',e=>{if(g.dataset.drag)at(e)});addEventListener('pointerup',()=>{delete g.dataset.drag});
+  $('ok6').onclick=()=>$('go').click()}
+function g6Mark(){g6Build();$('g6').querySelectorAll('.f6').forEach(f=>f.classList.toggle('cur',+f.dataset.i==SEL.cur));$('ok6').classList.toggle('off',!F[SEL.cur])}
+function g6Layout(r,{sl,sr,sb,st}){g6Build();const A=SELART,W=innerWidth,H=innerHeight,m=Math.max(10,Math.round(H*.04)),top=Math.max(m,st),bot=Math.max(m,sb),right=Math.max(m+6,sr);
+  const gap=Math.max(6,Math.round(H*.022)),avail=H-top-bot;let fh=Math.floor((avail-3*gap)/4),fw=Math.round(fh*.82);
+  const okD=Math.round(Math.max(44,H*.13)),gw=3*fw+2*gap,x0=Math.round(W*.6-gw/2),g=$('g6');
+  Object.assign(g.style,{left:x0+'px',top:(top+(avail-(4*fh+3*gap))/2)+'px',gap:gap+'px'});g.style.setProperty('--fw',fw+'px');g.style.setProperty('--fh',fh+'px');g.style.setProperty('--bd',Math.max(3,Math.round(fw*.06))+'px');
+  Object.assign($('ok6').style,{width:okD+'px',height:okD+'px',left:(W-right-okD-4)+'px',top:(H-bot-okD-4)+'px'});
+  // rider on the left: centred in the space left of the grid, ~82% of the screen tall
+  const sx=v=>(v-r.l)/r.u,sy=v=>(v-r.t)/r.u,fx=Math.max(W*.22,(Math.max(m,sl)+x0)/2),fy=H-Math.max(bot,H*.06),hgt=Math.min(.82*H,fy-top);
+  A.feet=[sx(fx),sy(fy)];A.bodyH=hgt/r.u/A.H}
 // ---- driver select v5 ----
 const S5={page:0,per:4,tw:60,tg:10,STAT:['power','speed','defence','stamina','technique'],
   COL:{uber:'#13807e',justeat:'#e2761b',pizza:'#1f4a9e',royalmail:'#b5161b',gopuff:'#5b2d91',asda:'#d9a514',ups:'#6b4423',lycra:'#16967a',dpd:'#e0a800',tesco:'#e07a10',doordash:'#c4161c',amazon:'#2456b8'}};
@@ -1566,9 +1596,9 @@ function selStrip(r){const A=SELART,W=innerWidth,H=innerHeight;let pr=$('safepro
   const bkB=(SELART.back[1]+SELART.back[3])*r.u+r.t+8;const fit=()=>{const h=ap.offsetHeight;ap.style.top=Math.max(bkB,Math.min(H-bot-h,(H-h)/2+H*.02))+'px'};fit();requestAnimationFrame(fit);
   // rider: centred in the gap, ~78% of the screen tall, kept narrow enough that waving arms stay clear of both sides
   const sx=v=>(v-r.l)/r.u,sy=v=>(v-r.t)/r.u,px1=left+pw,zone=x0-px1,fx=(px1+x0)/2,fy=H-Math.max(bot,H*.06),hgt=Math.min(.8*H,zone*1.35,fy-top);
-  A.feet=[sx(fx),sy(fy)];A.bodyH=hgt/r.u/A.H}
+  A.feet=[sx(fx),sy(fy)];A.bodyH=hgt/r.u/A.H;g6Layout(r,{sl,sr,sb,st})}
 function selPageGo(d){const pages=1;if(pages<2)return;SEL.page=(SEL.page+d+pages)%pages;snd('sw');selCards()}
-function selMark(){document.querySelectorAll('.card,.idc').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('cur',i==SEL.cur);c.classList.toggle('p1',SEL.step==2&&i==sel)});idsShow();s5Mark();$('go').classList.toggle('off',!F[SEL.cur]);
+function selMark(){document.querySelectorAll('.card,.idc').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('cur',i==SEL.cur);c.classList.toggle('p1',SEL.step==2&&i==sel)});idsShow();s5Mark();g6Mark();$('go').classList.toggle('off',!F[SEL.cur]);
   $('srole').textContent=SEL.step==1?'PLAYER 1':'CHOOSE YOUR OPPONENT';$('srole').classList.toggle('cpu',SEL.step==2)}
 function selPreview(i){if(i<0||i>=SELART.cards.length||(SEL.step==2&&i==sel))return;
   if(!F[i]){if(SEL.cur!==i){SEL.cur=i;F.forEach(f=>f.root.visible=false);BLOB.visible=false;snd('ui');selStats(null)}selMark();return}
