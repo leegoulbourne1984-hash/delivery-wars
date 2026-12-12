@@ -983,12 +983,14 @@ function addWaistFlags(model,o){let m=null;model.traverse(q=>{if(q.isSkinnedMesh
     const d=new THREE.SkinnedMesh(dg,mat);d.userData.decal=1;d.frustumCulled=false;d.castShadow=false;d.position.copy(m.position);d.quaternion.copy(m.quaternion);d.scale.copy(m.scale);
     m.parent.add(d);d.bind(sk,m.bindMatrix)}}
 let CROUCH=null,FLIP=null,EXTRA=null,IDLE_F=null,LAND=null,IDLES=null;
-// Lee (2026-12-12): driver select idles. One guy and one girl (picked at random) keep the fight stance; every other rider gets one of
-// Lee's 9 idle clips at random (a shuffled deck, doubled up when there are more riders than clips). Re-rolled each time the game opens.
-const SEL_IDLES=['pointing_forward','arm_stretching','happy_hand_gesture','shaking_head_no','turning','look_around','boxing','being_cocky','angry_point'];
-const SEL_IDLE=(()=>{const pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  const m=ROSTER.map((c,i)=>i).filter(i=>ROSTER[i].sex!='f'),w=ROSTER.map((c,i)=>i).filter(i=>ROSTER[i].sex=='f'),keep=new Set([pick(m),pick(w)]);
-  let deck=[];const out={};ROSTER.forEach((c,i)=>{if(keep.has(i))return;if(!deck.length)deck=shuf(SEL_IDLES);out[c.id]=deck.pop()});return out})();
+// Lee (2026-12-12): driver select = a random MIX of fight-ready moves (he didn't like the casual idles). Each rider gets one of
+// stance (their own fight idle), boxing (Lee's boxing bounce clip), guard (block, ping-pong) or shuffle (walk_fwd on the spot).
+// Re-rolled each time the game opens; neighbours in the grid (left/right and above/below) never share a move.
+const SEL_MOVES=['stance','boxing','guard','shuffle'];
+const SEL_IDLE=(()=>{const n=ROSTER.length,shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  let best=null;for(let t=0;t<400&&!best;t++){const d=shuf([].concat(...Array(Math.ceil(n/4)).fill(SEL_MOVES))).slice(0,n);
+    if(d.every((m,i)=>!(i%3&&d[i-1]===m)&&!(i>=3&&d[i-3]===m)))best=d}
+  if(!best)best=ROSTER.map((c,i)=>SEL_MOVES[i%4]);const out={};ROSTER.forEach((c,i)=>out[c.id]=best[i]);return out})();
 // ---- Delivery Wars: every rider wears an insulated delivery bag in their own colour (ROSTER[..].bag) ----
 const BAG={w:1.75,h:1.6,d:1.05,back:.8,up:.1};   // size in world units (fighters are 7.6 tall); back/up: offset from the upper spine
 function bagTex(col,name,side){const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
@@ -1033,7 +1035,7 @@ async function buildFighter(cfg){
   let flip=null;if(ASSET.FLIP_GLB){if(!FLIP){FLIP=await parseGLB(await getBuf(ASSET.FLIP_GLB));FZRetarget.markRest(FLIP.scene)}flip=FZRetarget.retargetLibrary(FLIP,g.scene).clips[0]}
   // dedicated landing animation (optional): add the file as LAND_GLB and every fighter gets it as 'land'
   let land=null;if(ASSET.LAND_GLB){if(!LAND){LAND=await parseGLB(await getBuf(ASSET.LAND_GLB));FZRetarget.markRest(LAND.scene)}land=FZRetarget.retargetLibrary(LAND,g.scene).clips[0];land.name='land'}
-  let selIdle=null;const sid=SEL_IDLE[cfg.id];if(sid&&ASSET.IDLES_GLB){try{if(!IDLES){IDLES=await parseGLB(await getBuf(ASSET.IDLES_GLB));FZRetarget.markRest(IDLES.scene)}
+  let selIdle=null;const sid=SEL_IDLE[cfg.id]==='boxing'?'boxing':null;if(sid&&ASSET.IDLES_GLB){try{if(!IDLES){IDLES=await parseGLB(await getBuf(ASSET.IDLES_GLB));FZRetarget.markRest(IDLES.scene)}
     const src=IDLES.animations.find(c=>c.name==sid);if(src){selIdle=FZRetarget.retargetLibrary({scene:IDLES.scene,animations:[src]},g.scene).clips[0];selIdle.name='selidle'}}catch(e){console.warn('select idle',e)}}   // only this rider's clip is retargeted
   const model=g.scene,mixer=new THREE.AnimationMixer(model),clips={};g.animations.forEach(c=>clips[c.name.toLowerCase()]=c);if(land)clips.land=land;if(selIdle)clips.selidle=selIdle;
   const mats=[];let sk=null;const redTex=null;
@@ -1123,7 +1125,7 @@ async function buildFighter(cfg){
   if(cfg.hand)['LeftHand','RightHand'].forEach(n=>{const b=bone(n);if(b)b.scale.setScalar(cfg.hand)})   // hand/glove size
   if(clips.walk_bck&&clips.hit_reaction)clips.stagger=staggerClip(clips.walk_bck,clips.hit_reaction);
   const A={};for(const n in clips)A[n]=mixer.clipAction(clips[n]);
-  for(const n in A){if(!LOOPING.includes(n)){A[n].setLoop(THREE.LoopOnce,1);A[n].clampWhenFinished=true}}if(A.stagger)A.stagger.setLoop(THREE.LoopRepeat,Infinity);
+  for(const n in A){if(!LOOPING.includes(n)){A[n].setLoop(THREE.LoopOnce,1);A[n].clampWhenFinished=true}}if(A.stagger)A.stagger.setLoop(THREE.LoopRepeat,Infinity);if(A.selidle)A.selidle.setLoop(THREE.LoopRepeat,Infinity);
   const sp={f:walk.walk_fwd?walk.walk_fwd.dist/walk.walk_fwd.dur/WS:WALK_FWD,b:walk.walk_bck?walk.walk_bck.dist/walk.walk_bck.dur/WS:WALK_BCK};
   const wts={f:THREE.MathUtils.clamp(WALK_FWD/Math.max(sp.f,.01),.6,3),b:THREE.MathUtils.clamp(WALK_BCK/Math.max(sp.b,.01),.6,3)};
   S.add(root);
@@ -1659,9 +1661,12 @@ function selPreview(i){if(i<0||i>=SELART.cards.length||(SEL.step==2&&i==sel))ret
   if(!F[i]){if(SEL.cur!==i){SEL.cur=i;F.forEach(f=>f.root.visible=false);BLOB.visible=false;snd('pick');selStats(null)}selMark();return}
   const same=i===SEL.cur&&F[i].root.visible;SEL.cur=i;BLOB.visible=true;
   F.forEach((f,k)=>f.root.visible=k==i);const f=F[i];
-  if(!same){Object.assign(f,{st:'menu',t:0,x:0,y:0,kx:0,dir:1,turn:null,selK:1});f.mixer.stopAllAction();f.cur=null;play(f,f.A.selidle?'selidle':'idle',{fade:0,restart:true});f.yaw.rotation.y=f.yaw0+f.dIdle*SELART.turn;snd('pick');   // Lee: switching is instant, no fade or grow-in
+  if(!same){Object.assign(f,{st:'menu',t:0,x:0,y:0,kx:0,dir:1,turn:null,selK:1});f.mixer.stopAllAction();f.cur=null;play(f,selMove(f),{fade:0,restart:true});f.yaw.rotation.y=f.yaw0+f.dIdle*SELART.turn;snd('pick');   // Lee: switching is instant, no fade or grow-in
     f.footB=f.footB||[f.model.getObjectByName('mixamorigLeftFoot'),f.model.getObjectByName('mixamorigRightFoot')];selStats(f)}
   selMark()}
+function selMove(f){const m=SEL_IDLE[f.cfg.id];if(m==='boxing'&&f.A.selidle)return 'selidle';
+  if((m==='guard'||m==='shuffle')&&!f.A.selmove){const src=f.A[m==='guard'?'block':'walk_fwd'];if(src){const c=src.getClip().clone();c.name='selmove';const a=f.mixer.clipAction(c);a.setLoop(m==='guard'?THREE.LoopPingPong:THREE.LoopRepeat,Infinity);f.A.selmove=a}}   // own looping copy: the fight's block/walk stay untouched
+  return f.A.selmove?'selmove':'idle'}
 function selConfirm(){if(SEL.lock)return;if(!F[SEL.cur]){snd('bl');return}snd('conf');sel=SEL.cur;SEL.lock=1;newRun();   // pick once; opponents come in a random order
   setTimeout(()=>{show('lvl');lvlEnter()},250)}   // Delivery Wars: pick the street next
 // ================= MAP LEVEL SELECT =================
