@@ -566,18 +566,18 @@ const RECOVER_MAX={lp:.22,hp:.36,lk:.26,hk:.42,cp:.2,ck:.22,p3:.42,k3:.46,jp:9,j
 // LIB = the shared fighting-animation library (Silvino's 11 clips). A fighter with lib:true gets them retargeted at load.
 const ROSTER=[
   // Delivery Wars riders (Lee's models, Mixamo-rigged). Old Fighter Z roster kept in the source kit (old_roster.js).
-  {id:'asda',name:'ASDA',glb:'ASDA_GLB',lib:true,sex:'m',driver:'DAZ',style:'BRAWLER',stats:{power:80,speed:72,defence:78,stamina:84,technique:66,cls:'BALANCED RIDER'}},
+  {id:'asda',name:'ASDA',glb:'ASDA_GLB',lib:true,sex:'m',driver:'DWAYNE',style:'BRAWLER',stats:{power:80,speed:72,defence:78,stamina:84,technique:66,cls:'BALANCED RIDER'}},
   {id:'justeat',name:'JUST EAT',glb:'JUSTEAT_GLB',lib:true,sex:'f',driver:'JADE',style:'KICKBOXER',stats:{power:70,speed:88,defence:70,stamina:74,technique:82,cls:'SPEED RIDER'}},
-  {id:'pizza',name:'PIZZA',glb:'PIZZA_GLB',lib:true,sex:'f',driver:'ROSA',style:'STREET FIGHTER',stats:{power:88,speed:66,defence:80,stamina:78,technique:70,cls:'POWER RIDER'}},
-  {id:'tesco',name:'TESCO',glb:'TESCO_GLB',lib:true,sex:'m',driver:'TEL',style:'HEAVYWEIGHT',stats:{power:74,speed:76,defence:88,stamina:86,technique:68,cls:'DEFENSIVE RIDER'}},
-  {id:'uber',name:'UBER',glb:'UBER_GLB',lib:true,sex:'m',driver:'MO',style:'MARTIAL ARTIST',stats:{power:82,speed:82,defence:68,stamina:70,technique:90,cls:'TECHNICAL RIDER'}},
-  {id:'amazon',name:'AMAZON',glb:'AMAZON_GLB',lib:true,sex:'m',driver:'BOX',style:'BRAWLER',stats:{power:84,speed:68,defence:82,stamina:80,technique:64,cls:'POWER RIDER'}},
-  {id:'doordash',name:'DOORDASH',glb:'DOORDASH_GLB',lib:true,sex:'m',driver:'DASH',style:'STREET FIGHTER',stats:{power:72,speed:90,defence:66,stamina:76,technique:78,cls:'SPEED RIDER'}},
-  {id:'royalmail',name:'ROYAL MAIL',glb:'ROYALMAIL_GLB',lib:true,sex:'m',driver:'POSTIE',style:'HEAVYWEIGHT',stats:{power:78,speed:70,defence:86,stamina:88,technique:66,cls:'DEFENSIVE RIDER'}},
+  {id:'pizza',name:'PIZZA',glb:'PIZZA_GLB',lib:true,sex:'f',driver:'STACEY',style:'STREET FIGHTER',stats:{power:88,speed:66,defence:80,stamina:78,technique:70,cls:'POWER RIDER'}},
+  {id:'tesco',name:'TESCO',glb:'TESCO_GLB',lib:true,sex:'m',driver:'GAZ',style:'HEAVYWEIGHT',stats:{power:74,speed:76,defence:88,stamina:86,technique:68,cls:'DEFENSIVE RIDER'}},
+  {id:'uber',name:'UBER',glb:'UBER_GLB',lib:true,sex:'m',driver:'KENJI',style:'MARTIAL ARTIST',stats:{power:82,speed:82,defence:68,stamina:70,technique:90,cls:'TECHNICAL RIDER'}},
+  {id:'amazon',name:'AMAZON',glb:'AMAZON_GLB',lib:true,sex:'m',driver:'TYRONE',style:'BRAWLER',stats:{power:84,speed:68,defence:82,stamina:80,technique:64,cls:'POWER RIDER'}},
+  {id:'doordash',name:'DOORDASH',glb:'DOORDASH_GLB',lib:true,sex:'m',driver:'RORY',style:'STREET FIGHTER',stats:{power:72,speed:90,defence:66,stamina:76,technique:78,cls:'SPEED RIDER'}},
+  {id:'royalmail',name:'ROYAL MAIL',glb:'ROYALMAIL_GLB',lib:true,sex:'m',driver:'FRANK',style:'HEAVYWEIGHT',stats:{power:78,speed:70,defence:86,stamina:88,technique:66,cls:'DEFENSIVE RIDER'}},
   {id:'dpd',name:'DPD',glb:'DPD_GLB',lib:true,sex:'f',driver:'DANI',style:'KICKBOXER',stats:{power:76,speed:80,defence:72,stamina:78,technique:82,cls:'BALANCED RIDER'}},
-  {id:'lycra',name:'LYCRA',glb:'LYCRA_GLB',lib:true,sex:'f',driver:'SPOKES',style:'MARTIAL ARTIST',stats:{power:66,speed:92,defence:64,stamina:90,technique:84,cls:'SPEED RIDER'}},
-  {id:'gopuff',name:'GOPUFF',glb:'GOPUFF_GLB',lib:true,sex:'f',driver:'PUFF',style:'BRAWLER',stats:{power:86,speed:72,defence:74,stamina:72,technique:70,cls:'POWER RIDER'}},
-  {id:'ups',name:'UPS',glb:'UPS_GLB',lib:true,sex:'f',driver:'BROWNIE',style:'HEAVYWEIGHT',stats:{power:82,speed:66,defence:88,stamina:82,technique:68,cls:'DEFENSIVE RIDER'}},
+  {id:'lycra',name:'LYCRA',glb:'LYCRA_GLB',lib:true,sex:'f',driver:'ZARA',style:'MARTIAL ARTIST',stats:{power:66,speed:92,defence:64,stamina:90,technique:84,cls:'SPEED RIDER'}},
+  {id:'gopuff',name:'GOPUFF',glb:'GOPUFF_GLB',lib:true,sex:'f',driver:'KIKI',style:'BRAWLER',stats:{power:86,speed:72,defence:74,stamina:72,technique:70,cls:'POWER RIDER'}},
+  {id:'ups',name:'UPS',glb:'UPS_GLB',lib:true,sex:'f',driver:'MEGAN',style:'HEAVYWEIGHT',stats:{power:82,speed:66,defence:88,stamina:82,technique:68,cls:'DEFENSIVE RIDER'}},
 ];
 const LOOPING=['idle','walk_fwd','walk_bck'];
 const WRIST_KEEP=.35;   // gloved fighters keep this share of the animation's wrist bend
@@ -1624,7 +1624,7 @@ function g6Build(){const g=$('g6');if(g.firstChild)return;ROSTER.forEach((c,i)=>
   const du=$('du7');for(let k=0;k<12;k++){const d=document.createElement('i');d.className='du';const z=2+Math.random()*3;Object.assign(d.style,{left:(Math.random()*100)+'%',width:z+'px',height:z+'px',animationDuration:(9+Math.random()*9)+'s',animationDelay:(-Math.random()*18)+'s'});d.style.setProperty('--dx',((Math.random()-.5)*12)+'vw');du.appendChild(d)}}
 function g6Mark(){g6Build();$('g6').querySelectorAll('.f6').forEach(f=>f.classList.toggle('cur',+f.dataset.i==SEL.cur));$('ok6').classList.toggle('off',!F[SEL.cur]);$('sb7').classList.toggle('off',!F[SEL.cur]);
   const c=ROSTER[SEL.cur];$('id7').querySelectorAll('img').forEach((im,k)=>im.classList.toggle('on',k===SEL.cur));
-  const nm=$('nm7');if(nm.dataset.i!=SEL.cur){const first=nm.dataset.i==null;nm.dataset.i=SEL.cur;hdSet(c?c.name:'');{const cs=$('id7').querySelector('.cs'),u=c?'url("'+(ASSET['IDC_'+c.id.toUpperCase()]||'')+'")':'none';if(cs){cs.style.webkitMaskImage=u;cs.style.maskImage=u}}if(!first){const fl=$('fl11');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')}}
+  const nm=$('nm7');if(nm.dataset.i!=SEL.cur){const first=nm.dataset.i==null;nm.dataset.i=SEL.cur;hdSet(c?(c.driver||c.name):'');{const cs=$('id7').querySelector('.cs'),u=c?'url("'+(ASSET['IDC_'+c.id.toUpperCase()]||'')+'")':'none';if(cs){cs.style.webkitMaskImage=u;cs.style.maskImage=u}}if(!first){const fl=$('fl11');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')}}
   const rc=c&&S5.COL[c.id]||'#ffd23f';$('sbg').style.setProperty('--rc',rc);{const n=parseInt(rc.slice(1),16),c=[n>>16&255,n>>8&255,n&255].join(',');$('glow7').style.background='radial-gradient(closest-side,rgba('+c+',.9),rgba('+c+',.55) 35%,rgba('+c+',.18) 70%,rgba('+c+',0))'}nm.style.setProperty('--rc',rc);selRim(c?rc:null)}
 // Lee's graffiti name heading: one component for all 12 (Road Rage, white-to-ice-blue, navy outline + 3D shadow, yellow paint stroke, splatters, crown)
 const HD={};function hdArt(){if(HD.art)return HD.art;let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
