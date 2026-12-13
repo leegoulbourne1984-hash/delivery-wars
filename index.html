@@ -454,12 +454,50 @@ body.paused #tc{opacity:.3}body.paused #tc *{pointer-events:none!important}
 #sp::before{inset:-22%;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='96.5,50.0 90.3,57.5 96.1,67.8 84.9,71.6 86.3,83.0 74.7,82.7 71.0,92.1 61.2,89.4 54.4,97.8 46.2,90.8 36.9,96.0 31.7,86.7 20.7,88.8 19.7,77.6 8.2,75.9 11.8,64.8 4.4,58.5 9.0,50.0 4.7,41.5 11.8,35.2 8.0,24.0 19.7,22.4 21.2,11.9 31.7,13.3 36.6,2.8 46.2,9.2 54.2,4.2 61.2,10.6 71.3,7.2 74.7,17.3 86.1,17.1 84.9,28.4 93.7,33.1 90.3,42.5' fill='none' stroke='%23bff4ff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;opacity:.95;filter:drop-shadow(0 0 4px #5fd8ff);animation:spspin 1.3s linear infinite,spflk .1s steps(2) infinite}
 #sp::after{inset:-30%;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='98.3,50.0 91.8,60.3 92.2,72.1 82.2,78.5 78.2,90.8 65.2,90.2 55.7,96.9 44.8,92.7 32.6,95.9 25.6,85.4 13.7,82.1 11.9,70.0 4.1,61.3 7.0,50.0 2.4,38.3 11.9,30.0 14.7,18.7 25.6,14.6 32.7,4.4 44.8,7.3 55.7,3.1 65.2,9.8 76.9,11.0 82.2,21.5 93.1,27.4 91.8,39.7' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;opacity:.7;filter:drop-shadow(0 0 5px #8fe6ff);animation:spspin 2s linear infinite reverse,spflk .13s steps(2) infinite}
 @keyframes spflk{50%{opacity:.35}}
+
+/* ---- arena select v12 (Lee's reference) ---- */
+#lvl{background:#05070d}
+#mapc{display:none}
+#lbg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#lbg i{position:absolute;inset:-5%;background:#111 center 30%/cover;filter:blur(3.5px) brightness(.74) saturate(1.2);opacity:0;transition:opacity .35s ease}
+#lbg i.on{opacity:1}
+#lbg b{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#0000 35%,#000b 100%),linear-gradient(#0007,#0000 26%,#0000 58%,#000c)}
+#lsafe{position:absolute;visibility:hidden;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#mhd{left:30px;top:14px;width:640px;height:190px;pointer-events:none;transform:rotate(-6deg);transform-origin:10% 70%}
+#mhd svg{position:absolute;overflow:visible}
+#mhd .br{left:0;top:42px;width:640px;height:120px}
+#mhd .ul{left:58px;top:132px;width:470px;height:40px}
+#mhd .cr{left:262px;top:0;width:86px;height:60px}
+#mhd .tx{position:absolute;left:52px;top:52px;font-family:"Road Rage","Lilita One",Impact,sans-serif;font-size:100px;line-height:1;white-space:nowrap;color:#fff;-webkit-text-stroke:7px #07080c;paint-order:stroke fill;text-shadow:0 6px 0 #07080c,0 10px 14px #000a;letter-spacing:.01em}
+#mprog{top:36px!important;font-size:46px!important;color:#46ff62!important;background:linear-gradient(#0b140d,#030604)!important;border:5px solid #2fe04c!important;border-radius:18px!important;padding:6px 26px 4px!important;box-shadow:0 0 0 3px #051a09,0 0 18px #2fe04caa,inset 0 0 14px #2fe04c44;text-shadow:0 3px 0 #000,0 0 12px #2fe04c88!important}
+#mback{top:26px!important;width:106px!important;height:106px!important;padding:0!important;border:5px solid #1a1206!important;background:radial-gradient(circle at 42% 30%,#fff6b8,#ffd84a 30%,#f2b400 62%,#a86e00)!important;box-shadow:0 0 0 4px #ffd23f66,0 0 24px #ffc81eaa,0 6px 0 #0009!important;display:flex;align-items:center;justify-content:center}
+#mback svg{width:60%;height:60%}
+.marr{width:104px!important;height:104px!important;border-radius:50%!important;border:8px solid transparent!important;background:radial-gradient(circle at 50% 30%,#4a505c,#14171e 58%,#07080b) padding-box,linear-gradient(160deg,#ffffff,#9aa2b0 35%,#eef1f5 55%,#5d6474 80%,#c8cdd6) border-box!important;box-shadow:0 0 0 3px #07080b,0 8px 14px #000b,inset 0 5px 8px #ffffff30!important;z-index:4}
+.marr svg{width:52px!important;height:52px!important;filter:drop-shadow(0 2px 0 #6a4b00)}.marr svg path{fill:#ffd23f}
+.marr:active{transform:none;scale:.92}#mprev:active{transform:scaleX(-1)}
+.marr.off{opacity:.7}
+.lcard{width:520px!important;height:476px!important;border:0!important;border-radius:34px!important;background:linear-gradient(155deg,#ffffff 0%,#b5bcc8 18%,#eef1f5 36%,#838b9a 58%,#dfe3ea 78%,#959cab 100%)!important;box-shadow:0 0 0 3px #0b0d12,inset 0 3px 0 #fff,0 16px 26px #000b!important;animation:none!important;-webkit-box-reflect:below 10px linear-gradient(#0000 74%,#ffffff2a)}
+.lcard::before{content:'';position:absolute;inset:13px;border-radius:24px;background:#0b0e14;box-shadow:inset 0 0 0 3px #2c3039}
+.lcard .im{inset:20px 20px 100px 20px!important;border-radius:16px 16px 4px 4px!important}
+.lcard .cap{left:20px!important;right:20px!important;bottom:20px!important;height:78px!important;border-radius:4px 4px 16px 16px!important;background:linear-gradient(#171b25,#07090d)!important;align-items:center!important;padding:0 14px!important;gap:10px;font-size:32px!important}
+.lcard .cap b{flex:1 1 auto;min-width:0;max-width:none!important;text-align:left;overflow:hidden;text-overflow:clip!important}
+.lcard .vs{flex:none;color:#ffd23f;font-size:30px!important;gap:8px!important}.lcard .vs i{font-size:30px!important;white-space:nowrap}
+.lcard .vs img{width:46px!important;height:54px!important;border-radius:8px!important;border:3px solid #ffd23f!important;object-fit:cover;object-position:50% 12%;background:#2a2f3a!important}
+.lcard .nb{left:-10px!important;top:-28px!important;min-width:92px!important;height:82px!important;border-radius:16px!important;transform:none!important;font-size:62px!important;color:#111!important;background:linear-gradient(#ffeb75,#ffc400)!important;border:4px solid #0b0d12;box-shadow:0 5px 0 #0b0d12,inset 0 3px 0 #fffa!important;z-index:3}
+.lcard.on{background:linear-gradient(155deg,#fff7b8 0%,#ffd23f 25%,#ffeb8f 45%,#e3a200 70%,#ffd84f 100%)!important;animation:cg12 1.4s ease-in-out infinite!important;box-shadow:0 0 0 3px #0b0d12,0 0 24px 6px #ffc81e,0 0 60px #ffb400aa,0 16px 26px #000b!important}
+@keyframes cg12{50%{box-shadow:0 0 0 3px #0b0d12,0 0 34px 12px #ffd23f,0 0 90px #ffb400dd,0 16px 26px #000b}}
+.lcard .stp{top:39%!important;font-size:70px!important;z-index:2}
+#mframe{background:linear-gradient(#141821,#07090d) padding-box,linear-gradient(172deg,#ffffff,#a9b1be 22%,#eef1f5 42%,#767d8c 64%,#dbe0e7 84%,#8a91a0) border-box!important;box-shadow:0 0 0 3px #07080b,inset 0 0 0 3px #07080b,0 12px 24px #000c!important}
+#mframe::before,#mframe::after{content:'';position:absolute;bottom:7%;width:64px;height:46%;background:repeating-linear-gradient(135deg,#ffd23f 0 9px,#111 9px 18px);opacity:.9}
+#mframe::before{left:14px;clip-path:polygon(0 0,0 100%,100% 100%)}
+#mframe::after{right:14px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+#mcard .dv{background:linear-gradient(#ffe066,#e0a000)!important;height:62%!important}
 </style></head><body>
 <div id="sbg"><div class="bl"></div><div id="sbw"><img id="sbi" alt=""><div id="fx7"></div></div><div id="vg7"></div><div id="glow7"></div><div id="du7" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div></div>
 <canvas id="c"></canvas><canvas id="elx"></canvas>
 <div id="title" class="s on"><div id="tbg"></div><div id="tw"><img id="ti" alt="Delivery Wars"><button id="pl" aria-label="Play now"><img id="pi" alt=""></button></div><div id="ld">Loading fighters…</div></div>
 <div id="sel" class="s"><div id="sw"><button id="bk" aria-label="Back">&#8249;</button><div id="spanel"><div id="srole">PLAYER 1</div><div id="snm"></div><div id="sco"></div><div id="scls"></div><div id="sstats"></div></div><div id="cards"></div><div class="pg" id="pgL"></div><div class="pg" id="pgR"></div><div id="dots"></div><button class="hit" id="go" aria-label="Select driver"><img id="goi" alt=""></button></div><div id="g6"></div><button id="ok6" aria-label="Choose this driver"></button><div id="nm7"></div><div id="fl11"></div><div id="id7"></div><button id="sb7" aria-label="Select this driver"><img id="sb7i" alt=""><i class="sh"></i></button><div id="s5"><div id="ap"><img class="apt" id="apt" alt="Attributes"><div id="aprows"></div></div><img id="s5id" alt=""><div id="pcw"><button id="pcl" class="pca" aria-label="Previous"></button><div id="pcv"><div id="pct"></div></div><button id="pcr" class="pca" aria-label="Next"></button></div><div id="pcd"></div><button id="cf" aria-label="Choose fighter"><span>// CHOOSE FIGHTER //</span></button></div><div id="idw"><div id="ids"></div><div id="idbar"><b></b></div><i id="idup"></i><i id="iddn"></i></div></div>
-<div id="lvl" class="s"><canvas id="mapc"></canvas><div id="mapw"><img id="mlogo" alt="Delivery Wars"><div id="mban">LEVEL SELECT</div><div id="mprog"></div><button id="mback" aria-label="Back">&#8249;</button><button class="marr" id="mprev" aria-label="Previous level" style="transform:scaleX(-1)"><svg viewBox="0 0 10 10"><path d="M3 1 L8 5 L3 9 Z" fill="#c9d3ff"/></svg></button><button class="marr" id="mnext" aria-label="Next level"><svg viewBox="0 0 10 10"><path d="M3 1 L8 5 L3 9 Z" fill="#ffd23f"/></svg></button><div id="mwin"><div id="mtrack"></div></div><div id="mcard"><div id="mframe"></div><div id="mptr"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M50 3 L97 50 L3 50 Z" fill="#f6c500" stroke="#120a00" stroke-width="5" stroke-linejoin="round"/><path d="M0 50 L100 50" stroke="#f6c500" stroke-width="8"/></svg></div><div id="mrow"><div class="sec" id="ms1"><img id="mitem" alt=""><div class="bt" id="mshop"></div></div><i class="dv"></i><div class="sec" id="ms2"><img id="mbox" alt=""><div class="bt" id="mriv"></div></div><i class="dv"></i><div class="sec" id="ms3"><img id="mcoin" alt=""><div class="bt" id="mcash"></div></div><button id="mplay" aria-label="Fight"><img id="mfight" alt="FIGHT"></button></div><div class="bt" id="mtest"></div></div></div></div>
+<div id="lvl" class="s"><canvas id="mapc"></canvas><div id="lbg"><i></i><i></i><b></b></div><div id="lsafe"></div><div id="mapw"><img id="mlogo" alt="Delivery Wars"><div id="mban">LEVEL SELECT</div><div id="mhd"></div><div id="mprog"></div><button id="mback" aria-label="Back">&#8249;</button><button class="marr" id="mprev" aria-label="Previous level" style="transform:scaleX(-1)"><svg viewBox="0 0 10 10"><path d="M3 1 L8 5 L3 9 Z" fill="#c9d3ff"/></svg></button><button class="marr" id="mnext" aria-label="Next level"><svg viewBox="0 0 10 10"><path d="M3 1 L8 5 L3 9 Z" fill="#ffd23f"/></svg></button><div id="mwin"><div id="mtrack"></div></div><div id="mcard"><div id="mframe"></div><div id="mptr"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M50 3 L97 50 L3 50 Z" fill="#f6c500" stroke="#120a00" stroke-width="5" stroke-linejoin="round"/><path d="M0 50 L100 50" stroke="#f6c500" stroke-width="8"/></svg></div><div id="mrow"><div class="sec" id="ms1"><img id="mitem" alt=""><div class="bt" id="mshop"></div></div><i class="dv"></i><div class="sec" id="ms2"><img id="mbox" alt=""><div class="bt" id="mriv"></div></div><i class="dv"></i><div class="sec" id="ms3"><img id="mcoin" alt=""><div class="bt" id="mcash"></div></div><button id="mplay" aria-label="Fight"><img id="mfight" alt="FIGHT"></button></div><div class="bt" id="mtest"></div></div></div></div>
 <div id="cnp"></div>
 <div id="vs"><b id="vs1"></b><i>VS</i><b id="vs2"></b></div>
 <div id="fight" class="s"><div id="hud"><canvas id="hudc"></canvas><div class="hb hl1"><i class="hlag" id="l1"></i><i class="hfill" id="f1"></i></div><div class="hb hr1"><i class="hlag" id="l2"></i><i class="hfill" id="f2"></i></div><div class="hs hl1" id="m1"><i></i><i></i><i></i></div><div class="hs hr1" id="m2"><i></i><i></i><i></i></div><div id="rw"><i class="o1"></i><i class="i1"></i><i class="i2"></i><i class="o2"></i></div><div id="htm">99</div><div id="hrd">ROUND <b id="cnt">1</b></div><button id="pb" aria-label="Pause"><span class="ic"></span><span id="pbt">PAUSE</span></button><div class="hn hl1"><span class="pt"><img id="pt1" alt=""></span><span id="n1"></span></div><div class="hn hr1"><span class="pt"><img id="pt2" alt=""></span><span id="n2"></span></div><div id="cn"><img id="cni" alt=""><b id="cnc">0</b></div></div><div id="bn"></div><div id="cb"></div></div><div id="sfx"></div><div id="ban"><div id="bfx"></div><img id="b_round" alt=""><img id="b_ready" alt=""><img id="b_fight" alt=""><img id="b_res" alt=""><img id="b_ko" alt=""></div>
@@ -1519,7 +1557,7 @@ function startRound(){coinRingStop();G.annR=0;A3.t0=performance.now();resetF(F[s
 function next(){G.ts=1;G.frz=false;G.sm=null;G.camT=null;annClear();clearText();LVLS.busy=0;show('res');const M=G.match,won=M&&M.w[0]>=2,dn=campSet().size,tot=campTotal(),all=won&&dn>=tot;
   const res=$('res');res.classList.toggle('king',all);res.classList.toggle('won',won&&!all);res.classList.toggle('lost',!won);
   $('rt').innerHTML=all?'<span class="k1">ALL DELIVERIES COLLECTED!</span><span class="k2">KING OF THE STREETS</span><span class="rp">'+dn+' / '+tot+'</span>'
-    :won?'<span class="v1">VICTORY!</span><span class="v2">COLLECTED!</span><span class="rp">'+dn+' / '+tot+' COLLECTED</span>':'YOU LOSE '+M.w[0]+'-'+M.w[1];
+    :won?'<span class="v1">VICTORY!</span><span class="v2">CASHED IN!</span><span class="rp">'+dn+' / '+tot+' COLLECTED</span>':'YOU LOSE '+M.w[0]+'-'+M.w[1];
   $('nf').style.display='none';$('rm').textContent='RETRY';$('rm').style.display=won?'none':'';$('rl').style.display=won&&!all?'none':'';$('rs').style.display='none';$('rh').style.display=all?'':'none';
   clearTimeout(G.backT);if(won&&!all)G.backT=setTimeout(()=>{if(G.scr=='res'){snd('ui');show('lvl');lvlEnter()}},2600);   // Lee: a beaten street goes straight back to level select
   if(won&&G.fresh){G.fresh=false;G.stampNew=LVL;setTimeout(kaching,250)}
@@ -1788,7 +1826,8 @@ function mapTile(){if(LVLS.tile)return LVLS.tile;const T=document.createElement(
   for(let i=0;i<40;i++){const tx=r()*S2,ty=r()*H2,tr=9+r()*12;x.fillStyle=r()<.5?'rgba(31,90,51,.22)':'rgba(40,112,64,.22)';   /* Lee: dots much more see-through */x.beginPath();x.arc(tx,ty,tr,0,7);x.fill()}
   return LVLS.tile=T}
 function cardX(i){return i*cardStep()}   // in the track
-function mapDraw(){const c=$('mapc'),W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+function mapDraw(){return;   // v12: blurred arena background (#lbg) replaces the street map
+const c=$('mapc'),W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
   const x=c.getContext('2d'),k=LVLS.k,T=mapTile(),oy=LVLS.oy||0;x.setTransform(dpr*k,0,0,dpr*k,0,dpr*oy);const vw=W/k,top=-oy/k,bot=H/k-oy/k;
   const sx=cardOff(LVLS.v),px=sx*.6;   // the street map slides at a slower pace than the cards
   for(let tx=Math.floor(px/1200)*1200;tx<px+vw+1200;tx+=1200)for(let ty=Math.floor(top/941)*941;ty<bot;ty+=941)x.drawImage(T,tx-px,ty);
@@ -1799,21 +1838,21 @@ function mapDraw(){const c=$('mapc'),W=innerWidth,H=innerHeight,dpr=Math.min(2,d
   const g=x.createLinearGradient(0,0,0,941);g.addColorStop(0,'#0007');g.addColorStop(.2,'#0000');g.addColorStop(.75,'#0000');g.addColorStop(1,'#0008');x.fillStyle=g;x.fillRect(0,top,vw,bot-top)}
 function mapFit(){const W=innerWidth,H=innerHeight,k=LVLS.k=Math.min(H/941,W/1672),vw=LVLS.vw=W/k,oy=LVLS.oy=(H-941*k)/2;
   const w=$('mapw');w.style.transform=`translate(0px,${oy}px) scale(${k})`;w.style.width=vw+'px';
-  const pad=LVLS.pad=40,st=(vw-pad)/4.5;MAP.gap=Math.round(st*.09);MAP.cw=st-MAP.gap;LVLS.vMin=-1;/* Lee: first visit, Morley's sits in the second slot */const cs=MAP.cw/520,ch=320*cs;   // 4 full cards + half of the 5th fill the width
-  const c=$('mcard'),bw=Math.round(vw*.95),bh=LVLS.bh=144,by=941-50-bh,top=LVLS.top=Math.round(Math.max(150,(150+by-70-ch)/2)),win=$('mwin');win.style.left='0px';win.style.width=vw+'px';win.style.top=(top-40)+'px';win.style.height=(ch+80)+'px';$('mtrack').style.left='0px';$('mtrack').style.top='40px';
+  const pad=LVLS.pad=40,st=(vw-pad)/4.5;MAP.gap=Math.round(st*.085);MAP.cw=st-MAP.gap;LVLS.vMin=0;/* Lee's arena reference: card 1 at the far left, arrow over its edge */const cs=MAP.cw/520,ch=476*cs;const sp=getComputedStyle($('lsafe')),sl=(parseFloat(sp.paddingLeft)||0)/k,sr=(parseFloat(sp.paddingRight)||0)/k;LVLS.sl=sl;LVLS.sr=sr;   // 4 full cards + half of the 5th fill the width
+  const c=$('mcard'),bw=Math.round(vw*.95),bh=LVLS.bh=172,by=941-44-bh,top=LVLS.top=Math.round(Math.max(214,Math.min(by-60-ch,(214+by-60-ch)/2+20))),win=$('mwin');win.style.left='0px';win.style.width=vw+'px';win.style.top=(top-60)+'px';win.style.height=(ch+190)+'px';$('mtrack').style.left='0px';$('mtrack').style.top='60px';
   $('mtrack').querySelectorAll('.lcard').forEach((b,i)=>{b.style.left=cardX(i)+'px';b.style.setProperty('--cs',cs)});LVLS.wx=0;
-  const ay=top+ch/2-54;$('mprev').style.left='14px';$('mnext').style.left=(vw-122)+'px';$('mprev').style.top=ay+'px';$('mnext').style.top=ay+'px';$('mback').style.left=(vw-112)+'px';
+  const ay=top+(ch-100*cs)/2-52;$('mprev').style.left=(10+sl)+'px';$('mnext').style.left=(vw-114-sr)+'px';$('mprev').style.top=ay+'px';$('mnext').style.top=ay+'px';$('mback').style.left=(vw-136-sr)+'px';$('mprog').style.right=(158+sr)+'px';$('mhd').style.left=(30+sl)+'px';
   LVLS.bmax=bw;c.style.height=bh+'px';c.style.top=by+'px';barLayout(bw,bh);mapPlace();mapCard(LVLS.cur)}
 function cardOff(v){const st=cardStep();return v*st-LVLS.pad-Math.min(1,Math.max(0,v))*(.25*st-LVLS.pad)}   // scrolled: a quarter of the previous card peeks in on the left
 function mapPlace(){const off=cardOff(LVLS.v),st=cardStep();$('mtrack').style.transform=`translateX(${-off}px)`;
   
   barPtr(off);$('mprev').classList.toggle('off',LVLS.vt<=LVLS.vMin+.01);$('mnext').classList.toggle('off',LVLS.vt>=MAP.n-4);mapDraw()}
 function lvlEnter(){LVLS.busy=0;[450,1500].forEach(ms=>setTimeout(()=>{LVLS.bfs=0;if(G.scr=='lvl')mapCard(LVLS.cur)},ms));const tr=$('mtrack'),n=LEVELS.length,done=lvDone_(),open=LVLS.open=mapOpen();
-  if(!LVLS.built){LVLS.built=1;$('mlogo').src=ASSET.MAPLOGO;$('mbox').src=ASSET.BARBOX;$('mcoin').src=ASSET.BARCOIN;$('mfight').src=ASSET.BARFIGHT;
+  if(!LVLS.built){LVLS.built=1;mhdBuild();$('mback').innerHTML='<svg viewBox="0 0 24 24"><path d="M10.5 4.5 L3 12 L10.5 19.5 L10.5 15 L20.5 15 L20.5 9 L10.5 9 Z" fill="#1a1206" stroke="#1a1206" stroke-width="1.2" stroke-linejoin="round"/></svg>';$('mlogo').src=ASSET.MAPLOGO;$('mbox').src=ASSET.BARBOX;$('mcoin').src=ASSET.BARCOIN;$('mfight').src=ASSET.BARFIGHT;
     tr.innerHTML=LEVELS.map((L,i)=>'<button class="lcard" data-i="'+i+'" style="left:'+cardX(i)+'px" aria-label="Level '+(i+1)+'"><span class="im" style="background-image:url('+L.card+')"></span>'
-      +'<span class="cap"><b></b><span class="vs">VS <img alt=""><i></i></span></span><img class="ht" alt="Home turf" src="'+ASSET.HOMELOGO+'"><span class="stp">COLLECTED!</span><span class="nb">'+(i+1)+'</span></button>').join('');
+      +'<span class="cap"><b></b><span class="vs">VS <img alt=""><i></i></span></span><img class="ht" alt="Home turf" src="'+ASSET.HOMELOGO+'"><span class="stp">CASHED IN!</span><span class="nb">'+(i+1)+'</span></button>').join('');
     tr.querySelectorAll('.lcard').forEach((b,i)=>cardImgSafe(b.querySelector('.im'),LEVELS[i].card));
-    tr.querySelectorAll('.lcard').forEach((b,i)=>{b.querySelector('.cap b').textContent=LEVELS[i].name;if(LEVELS[i].name.length>14)b.querySelector('.cap b').style.fontSize='23px';const rc=ROSTER[rivalIdx(i)];b.querySelector('.vs i').textContent=rc?rc.name:'?'});
+    tr.querySelectorAll('.lcard').forEach((b,i)=>{b.querySelector('.cap b').textContent=LEVELS[i].name;const rc=ROSTER[rivalIdx(i)];b.querySelector('.vs i').textContent=rc?rc.name:'?'});
     tr.querySelectorAll('.lcard').forEach(b=>b.onclick=()=>{if(LVLS.dragged)return;const i=+b.dataset.i;if(b.classList.contains('home')){snd('bl');b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}
       if(i===LVLS.cur){lvlGo(i);return}mapPick(i)});
     $('mplay').onclick=()=>{if(LVLS.cur!==homeLevel())lvlGo(LVLS.cur)};$('mback').onclick=()=>{snd('ui');show('sel')};$('mprev').onclick=()=>mapStep(-1);$('mnext').onclick=()=>mapStep(1);
@@ -1823,11 +1862,25 @@ function lvlEnter(){LVLS.busy=0;[450,1500].forEach(ms=>setTimeout(()=>{LVLS.bfs=
     addEventListener('pointermove',e=>{const D=LVLS.drag;if(!D||G.scr!='lvl')return;const dx=e.clientX-D.x;if(Math.abs(dx)>12)LVLS.dragged=true;if(!LVLS.dragged)return;
       const now=performance.now(),st=cardStep()*LVLS.k;D.vel=-(e.clientX-D.lx)/st/Math.max(1,now-D.lt)*1000;D.lx=e.clientX;D.lt=now;LVLS.v=Math.max(LVLS.vMin-.3,Math.min(MAP.n-3.7,D.v-dx/st));LVLS.vt=LVLS.v;mapPlace()});
     addEventListener('pointerup',()=>{const D=LVLS.drag;if(!D)return;LVLS.drag=null;if(LVLS.dragged){const t=Math.round(LVLS.v+Math.max(-2,Math.min(2,D.vel*.25)));LVLS.vt=t<0?LVLS.vMin:Math.min(MAP.n-4,t);setTimeout(()=>LVLS.dragged=false,0)}})}
-  const h=homeLevel();tr.querySelectorAll('.lcard').forEach((b,i)=>{b.classList.toggle('done',done.includes(i));b.classList.toggle('home',i===h);const f=F[rivalIdx(i)];b.querySelector('.vs img').src=f&&f.face||''});
+  const h=homeLevel();tr.querySelectorAll('.lcard').forEach((b,i)=>{b.classList.toggle('done',done.includes(i));b.classList.toggle('home',i===h);const rc=ROSTER[rivalIdx(i)],f=F[rivalIdx(i)];b.querySelector('.vs img').src=(rc&&ASSET['PIN_'+rc.id.toUpperCase()])||f&&f.face||'';const ri=b.querySelector('.vs i');if(rc)ri.textContent=rc.name});capFit();
   $('mprog').textContent='COLLECTED '+done.length+' / '+campTotal();
   tr.querySelectorAll('.lcard').forEach((b,i)=>b.classList.toggle('fresh',i===G.stampNew));G.stampNew=null;
   const back=LVLS.last!=null&&LVLS.last!==homeLevel(),nx=back?LVLS.last:mapNext();LVLS.cur=nx;mapFit();   // Lee: after a fight, show the level just played; first visit: Morley's in the middle
   LVLS.vt=LVLS.v=back?(nx===0?LVLS.vMin:Math.max(0,Math.min(nx-1,MAP.n-4))):LVLS.vMin;mapPlace();mapCard(nx,true);lvlMark()}
+// v12 heading: SELECT ARENA on a dark brush stroke, crown above, yellow swoosh under (Lee's reference)
+function mhdBuild(){let sd=19;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;let top='',bot='';
+  for(let x=10;x<=630;x+=14){top+=` ${x},${(10+r()*10+(x>560?(x-560)*.25:0)).toFixed(1)}`;bot=` ${x},${(104+r()*12-(x>540?(x-540)*.4:0)).toFixed(1)}`+bot}
+  let hair='';for(let k=0;k<8;k++){const y=20+k*11+r()*4,x0=520+r()*60;hair+=`<path d="M${x0} ${y} L${x0+60+r()*50} ${y-4-r()*8}" stroke="#0d0f14" stroke-width="${(2+r()*4).toFixed(1)}" stroke-linecap="round" opacity=".85"/>`}
+  const br=`<svg class="br" viewBox="0 0 640 120"><polygon points="0,64${top} 640,52${bot}" fill="#0d0f14" opacity=".88"/>${hair}</svg>`;
+  const ul=`<svg class="ul" viewBox="0 0 470 40"><path d="M6 30 Q160 6 330 14 T462 8" stroke="#ffd23f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M40 37 Q170 22 300 26" stroke="#ffd23f" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/></svg>`;
+  const cr=`<svg class="cr" viewBox="0 0 86 60"><path d="M16 48 L12 16 L28 30 L43 6 L58 30 L74 16 L70 48 Z" fill="#ffd23f" stroke="#1a1206" stroke-width="3" stroke-linejoin="round"/><path d="M14 55 L72 55" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/><path d="M-14 26 L2 24 M-12 36 L4 36 M84 24 L100 26 M82 36 L98 36" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></svg>`;
+  $('mhd').innerHTML=br+cr+'<span class="tx">SELECT ARENA</span>'+ul}
+// card captions: one line each, shop name shrinks to fit beside VS + rival
+function capFit(){$('mtrack').querySelectorAll('.lcard .cap b').forEach(b=>{let f=32;b.style.fontSize=f+'px';b.style.whiteSpace='nowrap';while(f>16&&b.scrollWidth>b.clientWidth+1){f--;b.style.fontSize=f+'px'}})}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(LVLS.built)capFit()});
+// blurred arena background: the picked street's picture, cross-faded (350 ms)
+function lbgSet(i){const L=LEVELS[i];if(!L)return;const u=CARDOK[L.card]||L.card;if(LVLS.bgu===u)return;LVLS.bgu=u;const ls=$('lbg').querySelectorAll('i'),k=LVLS.bgk=1-(LVLS.bgk|0);
+  ls[k].style.backgroundImage='url('+u+')';ls[k].classList.add('on');ls[1-k].classList.remove('on')}
 function lvlMark(){$('mtrack').querySelectorAll('.lcard').forEach((b,i)=>b.classList.toggle('on',i==LVLS.cur))}
 if(document.fonts){const rf=()=>{LVLS.bfs=0;if(G.scr=='lvl')mapCard(LVLS.cur)};document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',rf);document.fonts.ready.then(rf);document.fonts.load&&document.fonts.load('40px "Lilita One"').then(rf,()=>0)}   // refit once the bar font has loaded (fallback font is narrower)
 // Lee's bar v2: sections sized as a share of the bar; one font size for shop, rival and cash, picked so the longest
@@ -1835,7 +1888,7 @@ if(document.fonts){const rf=()=>{LVLS.bfs=0;if(G.scr=='lvl')mapCard(LVLS.cur)};d
 const BAR={s1:.39,s2:.28,s3:.16,fight:.17};
 // Lee: no dead space. Each section is exactly as wide as its longest entry (shop names, rival names, a 4-digit $ amount),
 // the next section starts straight after, and the bar is only as long as that (centred, at most 95% of the screen)
-function barLayout(maxW,bh){const F=$('mframe');F.style.borderWidth=Math.round(bh*.065)+'px';F.style.borderRadius=Math.round(bh*.3)+'px';   // clean drawn frame in the style of Lee's bar (his PNG is slightly skewed, so it can't stretch cleanly)
+function barLayout(maxW,bh){const F=$('mframe');F.style.borderWidth=Math.round(bh*.075)+'px';F.style.borderRadius=Math.round(bh*.24)+'px';   // clean drawn frame in the style of Lee's bar (his PNG is slightly skewed, so it can't stretch cleanly)
 
   const ic=Math.round(bh*1.5),bx=Math.round(bh*1.15),co=Math.round(bh*.92),ov=Math.round(bh*.28),gp=Math.round(bh*.06),dw=Math.max(3,Math.round(bh*.025)),dm=Math.round(bh*.11);
   const x0=Math.round(bh*.2),xr=Math.round(bh*.16),fgap=Math.round(bh*.14),fh=Math.round(bh*.7),fw=Math.round(fh*409/148);
@@ -1844,9 +1897,9 @@ function barLayout(maxW,bh){const F=$('mframe');F.style.borderWidth=Math.round(b
   $('mplay').style.width=fw+'px';$('mplay').style.height=fh+'px';$('mplay').style.marginLeft=fgap+'px';
   const t=$('mtest');t.style.width='auto';t.style.whiteSpace='nowrap';let fs=Math.round(bh*.27),w1,w2,w3,tot;
   const tail=Math.round(bh*.14),m=txt=>{t.textContent=txt;return Math.ceil(t.offsetWidth*1.04)+tail};   // layout width (screen transitions can't shrink it) + a small gap after the longest word
-  for(;;){t.style.fontSize=fs+'px';w1=Math.max(...LEVELS.map(L=>m(L.name)));w2=Math.max(...LEVELS.map((L,i)=>{const rc=ROSTER[rivalIdx(i)];return m(rc?rc.name:'?')}));w3=m('$0000');
+  for(;;){t.style.fontSize=fs+'px';w1=Math.max(...LEVELS.map(L=>{const n=L.name,sp=[...n.matchAll(/ /g)].map(x=>x.index);if(n.length<=11||!sp.length)return m(n);const c=sp.reduce((a,b)=>Math.abs(b-n.length/2)<Math.abs(a-n.length/2)?b:a);return Math.max(m(n.slice(0,c)),m(n.slice(c+1)))}));w2=Math.max(...LEVELS.map((L,i)=>{const rc=ROSTER[rivalIdx(i)];return m(rc?rc.name:'?')}));w3=m('$0000');
     tot=x0+(ic-ov+gp+w1)+2*(dw+2*dm)+(bx+gp+w2)+(co+gp+w3)+fgap+fw+xr;if(tot<=maxW||fs<=14)break;fs--}
-  LVLS.bfs=w1>tail+4?fs:0;['mshop','mriv','mcash'].forEach(id=>{$(id).style.fontSize=fs+'px';$(id).style.whiteSpace='nowrap'});
+  LVLS.bfs=w1>tail+4?fs:0;['mshop','mriv','mcash'].forEach(id=>{$(id).style.fontSize=fs+'px';$(id).style.whiteSpace=id=='mshop'?'normal':'nowrap'});
   $('ms1').style.width=(ic-ov+gp+w1)+'px';$('ms2').style.width=(bx+gp+w2)+'px';$('ms3').style.width=(co+gp+w3)+'px';
   const bw=Math.round(tot),c=$('mcard');LVLS.bx=Math.round((LVLS.vw-bw)/2);c.style.left=LVLS.bx+'px';c.style.width=bw+'px';
   const r=$('mrow');r.style.left=x0+'px';r.style.width=(bw-x0-xr)+'px';
@@ -1859,8 +1912,8 @@ const CARDOK={};async function cardImgSafe(el,url){if(!el||!url)return;if(CARDOK
   for(let k=0;k<3;k++){try{const r=await fetch(k?url+(url.includes('?')?'&':'?')+'r='+Date.now():url,{cache:k?'reload':'no-cache'});if(!r.ok)throw 0;
       const b=new Uint8Array(await r.arrayBuffer()),n=b.length,jpg=b[0]==0xFF&&b[1]==0xD8,webp=b[0]==0x52&&b[8]==0x57;
       const ok=jpg?(b[n-2]==0xFF&&b[n-1]==0xD9):webp?((b[4]|b[5]<<8|b[6]<<16|b[7]<<24)+8<=n):n>1000;if(!ok)throw 0;
-      const u=URL.createObjectURL(new Blob([b],{type:jpg?'image/jpeg':webp?'image/webp':'image/png'}));CARDOK[url]=u;el.style.backgroundImage='url('+u+')';return}catch(e){}}}
-function mapCard(i,pop){const L=LEVELS[i];if(!L)return;
+      const u=URL.createObjectURL(new Blob([b],{type:jpg?'image/jpeg':webp?'image/webp':'image/png'}));CARDOK[url]=u;el.style.backgroundImage='url('+u+')';if(LEVELS[LVLS.cur]&&LEVELS[LVLS.cur].card===url)lbgSet(LVLS.cur);return}catch(e){}}}
+function mapCard(i,pop){const L=LEVELS[i];if(!L)return;lbgSet(i);
   if(!$('mcard').offsetWidth){requestAnimationFrame(()=>{if(G.scr=='lvl'||$('mcard').offsetWidth)mapCard(LVLS.cur)});}
   else if(!LVLS.bfs){barLayout(LVLS.bmax,LVLS.bh||144);}
   $('mitem').src=ASSET['ITEM'+String(i+1).padStart(2,'0')];$('mshop').textContent=L.name;
