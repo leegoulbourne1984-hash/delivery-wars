@@ -1812,6 +1812,7 @@ function lvlEnter(){LVLS.busy=0;[450,1500].forEach(ms=>setTimeout(()=>{LVLS.bfs=
   if(!LVLS.built){LVLS.built=1;$('mlogo').src=ASSET.MAPLOGO;$('mbox').src=ASSET.BARBOX;$('mcoin').src=ASSET.BARCOIN;$('mfight').src=ASSET.BARFIGHT;
     tr.innerHTML=LEVELS.map((L,i)=>'<button class="lcard" data-i="'+i+'" style="left:'+cardX(i)+'px" aria-label="Level '+(i+1)+'"><span class="im" style="background-image:url('+L.card+')"></span>'
       +'<span class="cap"><b></b><span class="vs">VS <img alt=""><i></i></span></span><img class="ht" alt="Home turf" src="'+ASSET.HOMELOGO+'"><span class="stp">COLLECTED!</span><span class="nb">'+(i+1)+'</span></button>').join('');
+    tr.querySelectorAll('.lcard').forEach((b,i)=>cardImgSafe(b.querySelector('.im'),LEVELS[i].card));
     tr.querySelectorAll('.lcard').forEach((b,i)=>{b.querySelector('.cap b').textContent=LEVELS[i].name;if(LEVELS[i].name.length>14)b.querySelector('.cap b').style.fontSize='23px';const rc=ROSTER[rivalIdx(i)];b.querySelector('.vs i').textContent=rc?rc.name:'?'});
     tr.querySelectorAll('.lcard').forEach(b=>b.onclick=()=>{if(LVLS.dragged)return;const i=+b.dataset.i;if(b.classList.contains('home')){snd('bl');b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}
       if(i===LVLS.cur){lvlGo(i);return}mapPick(i)});
@@ -1852,6 +1853,13 @@ function barLayout(maxW,bh){const F=$('mframe');F.style.borderWidth=Math.round(b
   const ptw=Math.round(bh*.36),pth=Math.round(bh*.2),P=$('mptr');P.style.width=ptw+'px';P.style.height=pth+'px';P.style.top=(Math.round(bh*12/240)-pth)+'px';P.style.marginLeft=(-ptw/2)+'px'}
 function barPtr(off){const P=$('mptr');if(!P||LVLS.bx==null)return;const i=LVLS.cur,x=cardX(i)+MAP.cw/2-off-LVLS.bx,bw=$('mcard').offsetWidth;
   const inView=x>-MAP.cw*.3&&x<bw+MAP.cw*.3;P.style.opacity=inView?1:0;P.style.left=Math.max(LVLS.bh*.5,Math.min(bw-LVLS.bh*.5,x))+'px'}
+// Lee saw a level card with only its top strip drawn: the phone had kept a half-downloaded copy of the picture.
+// Each card picture is now fetched fresh, checked to be complete (JPEG end marker / WebP length) and retried if not.
+const CARDOK={};async function cardImgSafe(el,url){if(!el||!url)return;if(CARDOK[url]){el.style.backgroundImage='url('+CARDOK[url]+')';return}
+  for(let k=0;k<3;k++){try{const r=await fetch(k?url+(url.includes('?')?'&':'?')+'r='+Date.now():url,{cache:k?'reload':'no-cache'});if(!r.ok)throw 0;
+      const b=new Uint8Array(await r.arrayBuffer()),n=b.length,jpg=b[0]==0xFF&&b[1]==0xD8,webp=b[0]==0x52&&b[8]==0x57;
+      const ok=jpg?(b[n-2]==0xFF&&b[n-1]==0xD9):webp?((b[4]|b[5]<<8|b[6]<<16|b[7]<<24)+8<=n):n>1000;if(!ok)throw 0;
+      const u=URL.createObjectURL(new Blob([b],{type:jpg?'image/jpeg':webp?'image/webp':'image/png'}));CARDOK[url]=u;el.style.backgroundImage='url('+u+')';return}catch(e){}}}
 function mapCard(i,pop){const L=LEVELS[i];if(!L)return;
   if(!$('mcard').offsetWidth){requestAnimationFrame(()=>{if(G.scr=='lvl'||$('mcard').offsetWidth)mapCard(LVLS.cur)});}
   else if(!LVLS.bfs){barLayout(LVLS.bmax,LVLS.bh||144);}
