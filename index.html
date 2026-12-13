@@ -1060,6 +1060,9 @@ const SEL_IDLE=(()=>{const n=ROSTER.length,shuf=a=>{a=a.slice();for(let i=a.leng
   let best=null;for(let t=0;t<400&&!best;t++){const d=shuf([].concat(...Array(Math.ceil(n/SEL_MOVES.length)).fill(SEL_MOVES))).slice(0,n);
     if(d.every((m,i)=>!(i%3&&d[i-1]===m)&&!(i>=3&&d[i-3]===m)))best=d}
   if(!best)best=ROSTER.map((c,i)=>SEL_MOVES[i%SEL_MOVES.length]);const out={};ROSTER.forEach((c,i)=>out[c.id]=best[i]);return out})();
+// Lee (2026-12-13): moves are FIXED per rider now (no reshuffle). Kenji = Frank's jab, Dwayne = Dani's kick combo.
+const SEL_FIXED={uber:'light_punch',royalmail:'light_punch',asda:'combo_kick',dpd:'combo_kick',justeat:'heavy_kick',pizza:'heavy_punch',tesco:'combo_punch',
+  amazon:'heavy_punch',doordash:'light_kick',lycra:'light_kick',gopuff:'heavy_kick',ups:'combo_punch'};Object.assign(SEL_IDLE,SEL_FIXED);
 const SEL_ALL='';   // Lee (2026-12-13): random mix of fight stance, punches and kicks ('stance' = everyone in fight stance)
 if(SEL_ALL)for(const k in SEL_IDLE)SEL_IDLE[k]=SEL_ALL;   // Lee (2026-12-12, later): "just do boxing": every rider uses the boxing bounce (set SEL_ALL='' for the random mix)
 // ---- Delivery Wars: every rider wears an insulated delivery bag in their own colour (ROSTER[..].bag) ----
@@ -1250,7 +1253,7 @@ function play(f,name,{fade=.12,ts=1,restart=false}={}){const a=f.A[name];if(!a)r
   if(f.cur&&f.cur!==a)f.cur.crossFadeTo(a,fade,false);f.cur=a}
 
 // ================= GAME STATE =================
-const G={cam:{z:0,x:0,y:CY},camT:null,dark:0,flash:0,flashX:0,cine:null,clock:0,scr:'title',round:1,w:[0,0],time:60,ph:'',pt:0,paused:0,hs:0,shk:0,ts:1,dl:1,ready:false};let F=[],sel=0,opp=1,fx=[];   // sel = player's fighter, opp = CPU's fighter (indexes into F)
+const G={cam:{z:0,x:0,y:CY},camT:null,dark:0,flash:0,flashX:0,cine:null,clock:0,scr:'title',round:1,w:[0,0],time:60,ph:'',pt:0,paused:0,hs:0,shk:0,ts:1,dl:1,ready:false};let F=[],sel=Math.max(0,ROSTER.findIndex(c=>c.id==='uber')),opp=1,fx=[];   // sel = player's fighter, opp = CPU's fighter (indexes into F)
 const FREE=s=>s=='idle'||s=='walk_f'||s=='walk_b'||s=='block';
 function launch(f){const J=jdef(f.jkind);f.vy=4*J.height/J.dur;f.g=8*J.height/(J.dur*J.dur);f.jx=f.jm*f.dir*(f.jm>0?JUMP.fwd:f.jm<0?JUMP.back:0)/J.dur;
   f.airT=0;f.st='jump';f.t=0;play(f,f.jkind,{fade:.04,ts:1/J.dur,restart:true})}
@@ -1645,8 +1648,9 @@ function idsBar(){const box=$('ids'),tr=$('idbar');if(!box||!tr)return;const sh=
   bh=Math.max(18,th*Math.min(1,chh/sh));tr.firstChild.style.height=bh+'px';tr.firstChild.style.transform='translateY('+((th-bh)*Math.min(1,st/max))+'px)';
   $('idup').classList.toggle('hid',st<=4);$('iddn').classList.toggle('hid',st>=max-4)}
 // ---- driver select v6: 3x4 portrait grid ----
+const G6_FIRST=['uber'];   // Lee (2026-12-13): Kenji (Uber) is the first portrait on the grid
 function g6Build(){const g=$('g6');if(g.firstChild)return;ROSTER.forEach((c,i)=>{const f=document.createElement('div');f.className='f6';f.dataset.i=i;
-    f.innerHTML='<div><img alt=""></div><i class="gl"></i>';f.querySelector('img').src=ASSET['PIN_'+c.id.toUpperCase()]||ASSET['PORT_'+c.id.toUpperCase()]||'';g.appendChild(f)});
+    f.innerHTML='<div><img alt=""></div><i class="gl"></i>';if(G6_FIRST.includes(c.id))f.style.order=-1+G6_FIRST.indexOf(c.id)-G6_FIRST.length;f.querySelector('img').src=ASSET['PIN_'+c.id.toUpperCase()]||ASSET['PORT_'+c.id.toUpperCase()]||'';g.appendChild(f)});
   setInterval(()=>{if(G.scr!=='sel')return;const fs=[...g.querySelectorAll('.f6:not(.cur) .gl')];const e=fs[Math.random()*fs.length|0];if(e){e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}},2300);   // occasional metallic glint
   // tap or swipe across the portraits: whichever frame is under the finger becomes the pick
   const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),f=el&&el.closest&&el.closest('.f6');if(f){const i=+f.dataset.i;if(i!==SEL.cur){selPreview(i);g.dataset.moved=1}}};
