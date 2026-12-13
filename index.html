@@ -1016,7 +1016,7 @@ let CROUCH=null,FLIP=null,EXTRA=null,IDLE_F=null,LAND=null,IDLES=null;
 // Lee (2026-12-12): driver select = a random MIX of fight-ready moves (he didn't like the casual idles). Each rider gets one of
 // stance (their own fight idle), boxing (Lee's boxing bounce clip), guard (block, ping-pong) or shuffle (walk_fwd on the spot).
 // Re-rolled each time the game opens; neighbours in the grid (left/right and above/below) never share a move.
-const SEL_MOVES=['stance','light_punch','heavy_punch','combo_punch','light_kick','heavy_kick','combo_kick'];   // Lee (2026-12-13): punches and kicks, looped (was stance/boxing/guard/shuffle)
+const SEL_MOVES=['light_punch','heavy_punch','combo_punch','light_kick','heavy_kick','combo_kick'];   // Lee (2026-12-13): punches and kicks, looped (was stance/boxing/guard/shuffle)
 const SEL_IDLE=(()=>{const n=ROSTER.length,shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   let best=null;for(let t=0;t<400&&!best;t++){const d=shuf([].concat(...Array(Math.ceil(n/SEL_MOVES.length)).fill(SEL_MOVES))).slice(0,n);
     if(d.every((m,i)=>!(i%3&&d[i-1]===m)&&!(i>=3&&d[i-3]===m)))best=d}
@@ -1712,7 +1712,7 @@ function selPreview(i){if(i<0||i>=SELART.cards.length||(SEL.step==2&&i==sel))ret
     f.footB=f.footB||[f.model.getObjectByName('mixamorigLeftFoot'),f.model.getObjectByName('mixamorigRightFoot')];selStats(f)}
   selMark()}
 function selMove(f){const m=SEL_IDLE[f.cfg.id];if(m==='boxing'&&f.A.selidle)return 'selidle';
-  if((m==='guard'||m==='shuffle'||/_(punch|kick)$/.test(m))&&!f.A.selmove){const src=f.A[m==='guard'?'block':m==='shuffle'?'walk_fwd':m];if(src){const c=src.getClip().clone();c.name='selmove';const a=f.mixer.clipAction(c);a.setLoop(m==='guard'?THREE.LoopPingPong:THREE.LoopRepeat,Infinity);f.A.selmove=a}}   // own looping copy: the fight's block/walk stay untouched
+  if((m==='guard'||m==='shuffle'||/_(punch|kick)$/.test(m))&&!f.A.selmove){const src=f.A[m==='guard'?'block':m==='shuffle'?'walk_fwd':m];if(src){const c=src.getClip().clone();c.name='selmove';const a=f.mixer.clipAction(c);if(/_(punch|kick)$/.test(m)){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}else a.setLoop(m==='guard'?THREE.LoopPingPong:THREE.LoopRepeat,Infinity);f.A.selmove=a}}   // Lee (2026-12-13): punch/kick plays once, straight away, then idle   // own looping copy: the fight's block/walk stay untouched
   return f.A.selmove?'selmove':'idle'}
 function selConfirm(){if(SEL.lock)return;if(!F[SEL.cur]){snd('bl');return}snd('conf');sel=SEL.cur;SEL.lock=1;newRun();   // pick once; opponents come in a random order
   setTimeout(()=>{show('lvl');lvlEnter()},250)}   // Delivery Wars: pick the street next
@@ -1838,7 +1838,8 @@ addEventListener('keydown',e=>{if(G.scr!='lvl')return;const k=e.key;
   addEventListener('keydown',e=>{if(G.scr!='sel')return;const k=e.key.toLowerCase(),n=SELART.cards.length;let i=SEL.cur;
     const step=d=>{for(let t=0;t<n;t++){i=(i+d+n)%n;if(!(SEL.step==2&&i==sel))break}selPreview(i)};
     if(k=='arrowright'||k=='d')step(1);else if(k=='arrowleft'||k=='a')step(-1);else if(k=='arrowdown'||k=='s')step(4);else if(k=='arrowup'||k=='w')step(-4);else if(k=='enter'||k==' ')selConfirm();else if(k=='escape')$('bk').click()})}
-function selTick(dt){statsTick(dt);const f=F[SEL.cur];if(!f||f.st!='menu')return;f.x=0;f.y=0;f.selK=Math.min(1,(f.selK||0)+dt/SELART.fadeIn);
+function selTick(dt){statsTick(dt);const f=F[SEL.cur];if(!f||f.st!='menu')return;{const a=f.A.selmove;if(a&&f.cur===a&&a.loop===THREE.LoopOnce&&a.time>=a.getClip().duration-.22)play(f,'idle',{fade:.22})}   // then settle into their own fight stance
+f.x=0;f.y=0;f.selK=Math.min(1,(f.selK||0)+dt/SELART.fadeIn);
   if(f.footB&&f.footB[0]&&f.footB[1]){const a=f.footB[0].getWorldPosition(new THREE.Vector3()),b=f.footB[1].getWorldPosition(new THREE.Vector3());
     BLOB.position.set((a.x+b.x)/2,.03,(a.z+b.z)/2);const sp=Math.hypot(a.x-b.x,a.z-b.z);BLOB.scale.set(sp+FIGHTER_H*.42,FIGHTER_H*.24+Math.abs(a.z-b.z)*.6,1)}}
 // face portraits for the cards, rendered once from each 3D model (so new characters get one automatically)
