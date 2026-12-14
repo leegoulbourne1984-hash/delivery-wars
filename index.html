@@ -502,7 +502,7 @@ body.paused #tc{opacity:.3}body.paused #tc *{pointer-events:none!important}
 #mcard .dv{background:linear-gradient(#ffe066,#e0a000)!important;height:62%!important}
 
 /* Polish 6 (2026-12-14): premium arcade controls */
-.ab{width:30%;height:30%;border:calc(var(--s)*.022) solid transparent;opacity:.6;transition:opacity .25s,transform .07s,filter .07s,box-shadow .07s;font-size:calc(var(--s)*.1);
+.ab{width:30%;height:30%;border:calc(var(--s)*.022) solid transparent;opacity:.82;transition:opacity .25s,transform .07s,filter .07s,box-shadow .07s;font-size:calc(var(--s)*.1);
   box-shadow:0 calc(var(--s)*.02) calc(var(--s)*.035) #000b,inset 0 calc(var(--s)*-.035) calc(var(--s)*.05) #0008,inset 0 calc(var(--s)*.012) calc(var(--s)*.016) #fff6;text-shadow:0 2px 0 #000a,0 0 6px #0007}
 .ab::before{content:"";position:absolute;left:17%;top:6%;width:66%;height:36%;border-radius:50%;background:linear-gradient(#ffffff9a,#fff0);pointer-events:none}
 .ab::after{content:"";position:absolute;inset:-1px;border-radius:50%;box-shadow:inset 0 0 0 1px #0006;pointer-events:none}
@@ -510,7 +510,7 @@ body.paused #tc{opacity:.3}body.paused #tc *{pointer-events:none!important}
 .ab.lp{left:6.5%;top:35%;--gl:#3b8cff;background:radial-gradient(circle at 50% 36%,#6fb4ff,#1452c8 46%,#071f63) padding-box,linear-gradient(150deg,#ffffff,#9aa3b2 22%,#eef1f6 40%,#6f7888 62%,#d8dde5 80%,#7d8696) border-box}
 .ab.hk{right:6.5%;top:35%;--gl:#ffa31a;background:radial-gradient(circle at 50% 36%,#ffc163,#e26a00 46%,#7a3000) padding-box,linear-gradient(150deg,#ffffff,#9aa3b2 22%,#eef1f6 40%,#6f7888 62%,#d8dde5 80%,#7d8696) border-box}
 .ab.lk{left:35%;bottom:6.5%;--gl:#2fe06a;background:radial-gradient(circle at 50% 36%,#7ef09a,#14943f 46%,#05461b) padding-box,linear-gradient(150deg,#ffffff,#9aa3b2 22%,#eef1f6 40%,#6f7888 62%,#d8dde5 80%,#7d8696) border-box}
-#ab.act .ab{opacity:.82}
+#ab.act .ab{opacity:.95}
 .ab.on,#ab.act .ab.on{opacity:1;transform:scale(.88) translateY(2.5%);filter:brightness(1.35) saturate(1.25);transition:none;
   box-shadow:0 0 calc(var(--s)*.05) var(--gl),0 0 calc(var(--s)*.11) var(--gl),inset 0 calc(var(--s)*.03) calc(var(--s)*.05) #000a,inset 0 0 calc(var(--s)*.06) #fff5}
 .ab.on::before{opacity:.55}
@@ -832,7 +832,7 @@ function arenaFXTick(dt){if(!AFX.on||!AFX.u)return;const U=AFX.u,t=(AFX.t+=dt);U
   if(t>AFX.nextS){const k=t-AFX.nextS;U.uSign.value=k<.35?(Math.random()<.5?.35:1):1;if(k>.35)AFX.nextS=t+7+Math.random()*9}
   if(t>AFX.nextN){const k=t-AFX.nextN;U.uNeon.value=k<.22?(Math.random()<.6?.55:1):1;if(k>.22)AFX.nextN=t+4+Math.random()*6}
   // glint across the sign panel (u .37-.70) every ~8 s; reflection across the windows (u .37-.67) every ~11 s
-  {const g=(t%8)/1.3;U.uGlint.value=g<1?.36+.36*g:-1;const r=(t%11-3)/3.2;U.uRefl.value=r>0&&r<1?.36+.33*r:-1}
+  {U.uGlint.value=-1;U.uRefl.value=-1}/* glint+window sweep off (Lee) */
   const pl=.55+.45*Math.sin(t*2.1),sg=U.uSign.value;
   AFX.halo.material.opacity=AFX.halo.userData.op*(.7+.5*pl)*sg;AFX.spill.material.opacity=AFX.spill.userData.op*(.75+.35*pl)*sg;
   AFX.neon.material.opacity=AFX.neon.userData.op*U.uNeon.value*(.9+.1*Math.sin(t*47));AFX.lamp.material.opacity=AFX.lamp.userData.op*(.85+.15*Math.sin(t*3.1));
@@ -1064,7 +1064,12 @@ addEventListener('blur',()=>{for(const k in K)K[k]=0});
     base.style.left=(lx-R)+'px';base.style.bottom=(zb.height-ly-R)+'px';cx=zb.left+lx;cy=zb.top+ly;z.classList.add('on');move(e)});
   z.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e)});
   const end=e=>{if(e.pointerId!==id)return;id=null;knob.style.transform='';set(0,0);z.classList.remove('on');if(home){base.style.left=home.l;base.style.bottom=home.b}};
-  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>z.addEventListener(n,end));})();
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>z.addEventListener(n,end));
+  // safety (Lee: stick stuck up-diagonal on iPhone): if no finger is left on the stick zone, let go
+  const force=()=>{if(id===null&&!K.u&&!K.l&&!K.r&&!K.dn)return;id=null;knob.style.transform='';set(0,0);z.classList.remove('on');if(home){base.style.left=home.l;base.style.bottom=home.b}};
+  const onZone=t=>{const r=z.getBoundingClientRect();return t.clientX>=r.left-40&&t.clientX<=r.right+40&&t.clientY>=r.top-40&&t.clientY<=r.bottom+40};
+  ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,e=>{if(![...e.touches].some(onZone))force()},{capture:true,passive:true}));
+  ['blur','pagehide'].forEach(n=>addEventListener(n,force));document.addEventListener('visibilitychange',()=>{if(document.hidden)force()});window.joyRelease=force;})();
 // Attack pad: each touch picks the nearest button (gaps still count) and can roll onto another.
 (()=>{const pad=$('ab'),btns=[...pad.querySelectorAll('.ab')],held=new Map();
   const near=e=>{let best=null,bd=1e9;for(const b of btns){const r=b.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bd){bd=d;best=b}}return best};
@@ -1075,7 +1080,11 @@ addEventListener('blur',()=>{for(const k in K)K[k]=0});
     try{pad.setPointerCapture(e.pointerId)}catch(x){}const b=near(e);held.set(e.pointerId,b);press(b)});
   pad.addEventListener('pointermove',e=>{if(!held.has(e.pointerId))return;const b=near(e),o=held.get(e.pointerId);if(b!==o){held.set(e.pointerId,b);release(o);press(b)}});
   const up=e=>{const b=held.get(e.pointerId);if(!b)return;held.delete(e.pointerId);release(b);if(!held.size)pad.classList.remove('act')};
-  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>pad.addEventListener(n,up));})();
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>pad.addEventListener(n,up));
+  const onPad=t=>{const r=pad.getBoundingClientRect();return t.clientX>=r.left-30&&t.clientX<=r.right+30&&t.clientY>=r.top-30&&t.clientY<=r.bottom+30};
+  const clear=()=>{held.clear();btns.forEach(b=>{b.classList.remove('on');K[b.dataset.k]=0});pad.classList.remove('act')};
+  ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,e=>{if(held.size&&![...e.touches].some(onPad))clear()},{capture:true,passive:true}));
+  ['blur','pagehide'].forEach(n=>addEventListener(n,clear));window.padRelease=clear;})();
 addEventListener('contextmenu',e=>e.preventDefault());
 // HUD v3: white flash when a bar loses health, shake on heavy hits, pulse under 20%
 function hudFx(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
@@ -1792,7 +1801,7 @@ function endTick(dt){const E=G.end,R=ANN,p=F[sel],o=F[opp];E.t+=dt;
   if(E.stage==3&&E.rt>=E.doneAt&&!E.done){E.done=true;if(E.final)next();else nextRound()}}
 function nextRound(){G.match.round++;G.ts=1;G.frz=false;G.sm=null;G.camT=null;annClear();clearText();startRound()}
 function resetF(f,x){superReset();Object.assign(f,{meter:0,srecT:0,auraGlow:null,fistGlow:null,fistCore:null,chainN:0,chainType:null,conn:0,chainUntil:0,fallName:null,airT:0,jkind:null,x,hp:100,lag:100,st:'idle',t:0,vy:0,y:0,kx:0,jx:0,did:0,pend:0,stun:0,move:null,back:0,down:0,turn:null});f.yaw.rotation.y=f.yaw0;f.ai={t:.5,mode:'idle',d:.6,fire:null};f.mixer.stopAllAction();f.cur=null;play(f,'idle',{fade:0})}
-function startRound(){coinRingStop();G.annR=0;A3.t0=performance.now();resetF(F[sel],-2.4);resetF(F[opp],2.4);aiSetup(F[opp]);F.forEach(f=>fadeF(f,1));Object.assign(G,{time:ROUND_TIME,frz:false,ph:'intro',pt:0,ts:1,g:0,sm:null,end:null,tr:null,camT:null,dim:ANN.intro.dim});clearText();annClear();if(!G.match)newMatch();
+function startRound(){coinRingStop();G.annR=0;A3.t0=performance.now();window.joyRelease&&joyRelease();window.padRelease&&padRelease();resetF(F[sel],-2.4);resetF(F[opp],2.4);aiSetup(F[opp]);F.forEach(f=>fadeF(f,1));Object.assign(G,{time:ROUND_TIME,frz:false,ph:'intro',pt:0,ts:1,g:0,sm:null,end:null,tr:null,camT:null,dim:ANN.intro.dim});clearText();annClear();if(!G.match)newMatch();
   G.introA=null;   // ROUND n graphic + voice, then FIGHT graphic + voice: started together in introTick, timed off the audio clock
   $('n1').textContent=F[sel].name;$('pt1').src=F[sel].face||'';hudOpp(false);hudCount(false)}
 function next(){G.ts=1;G.frz=false;G.sm=null;G.camT=null;annClear();clearText();LVLS.busy=0;show('res');const M=G.match,won=M&&M.w[0]>=2,dn=campSet().size,tot=campTotal(),all=won&&dn>=tot;
@@ -2215,7 +2224,7 @@ function bodyShot(f){if(f.body)return f.body;const W=420,H=840,rt=new THREE.WebG
   for(let y=0;y<H;y++)img.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);cx.putImageData(img,0,0);f.body=cv.toDataURL('image/png');
   f.yaw.rotation.y=yr;f.root.position.copy(pos);F.forEach((o,i)=>o.root.visible=vis[i]);arenaVis(G.scr!='sel');floor.visible=fs;BLOB.visible=bs;S.background=bg;R.setClearColor(cc,ca);rt.dispose();return f.body}
 function playMatch(){if(!G.ready){$('ld').textContent='Still loading fighters…';show('title');return}if(!G.run)newRun();newMatch();show('fight');startRound()}
-const pause=v=>{if(G.scr!='fight')return;v=v?1:0;G.paused=v;annPause(v);$('ps').classList.toggle('on',!!v);hudPause(v);if(v)ATK.forEach(k=>Q[k]=0)};function hudPause(v){document.body.classList.toggle('paused',!!v);$('pbt').textContent=v?'RESUME':'PAUSE';$('pb').setAttribute('aria-label',v?'Resume':'Pause')}
+const pause=v=>{if(G.scr!='fight')return;v=v?1:0;G.paused=v;annPause(v);if(v){window.joyRelease&&joyRelease();window.padRelease&&padRelease()}$('ps').classList.toggle('on',!!v);hudPause(v);if(v)ATK.forEach(k=>Q[k]=0)};function hudPause(v){document.body.classList.toggle('paused',!!v);$('pbt').textContent=v?'RESUME':'PAUSE';$('pb').setAttribute('aria-label',v?'Resume':'Pause')}
 $('pl').onclick=()=>{if(!G.ready){$('ld').textContent='Still loading fighters…';return}snd('ui');show('sel')};$('go').onclick=()=>{if(F[SEL.cur])selConfirm();else snd('bl')};$('rm').onclick=()=>{playMatch()};$('nf').onclick=nextFight;$('rl').onclick=()=>{snd('ui');show('lvl');lvlEnter()};$('rs').onclick=()=>show('sel');$('rh').onclick=()=>show('title');
 $('pb').onclick=()=>pause(G.paused?0:1);addEventListener('keydown',e=>{if(G.scr=='fight'&&(e.key=='Escape'||e.key=='p'||e.key=='P')&&!e.repeat){pause(G.paused?0:1);e.preventDefault()}});$('rp').onclick=()=>pause(0);$('qt').onclick=()=>show('title');$('dfb').onclick=()=>{const L=['easy','normal','hard'];G.diff=L[(L.indexOf(G.diff)+1)%3];$('dfb').textContent='CPU: '+G.diff.toUpperCase();if(F[opp])aiSetup(F[opp]);snd('ui')};$('bk').onclick=()=>{snd('ui');if(SEL.step==2&&!SEL.lock){SEL.step=1;selPreview(sel);selMark()}else show('title')};
 
