@@ -673,8 +673,8 @@ const PUNCHY=k=>k=='lp'||k=='hp'||k=='cp'||k=='p3'||k=='jp';
 const LOW_REACH={cp:1.5,ck:1.65,p3:2.0,k3:2.2,jp:1.9,jk:2.3};
 const LUNGE={p3:.7,k3:.6};
 const ATTACK_DRIFT=.5;   // holding forward while attacking keeps creeping forward at this share of walk speed   // finishers step in so they reach after the pushback of the first two hits   // crouch attacks always reach a close opponent (fighters can't stand closer than BODY)   // crouch-down speed (x the clip's own speed)
-const RECOVER_MAX={lp:.17,hp:.27,lk:.2,hk:.31,cp:.15,ck:.17,p3:.32,k3:.34,jp:9,jk:9};
-const ATK_SPD=.8,TS_MIN={lp:2.2,lk:2.2,hp:1.9,hk:1.8,p3:1.8,k3:1.8};   // Polish 9: faster hits, no slow-motion clips   // cap on post-hit recovery so attacks feel snappy
+const RECOVER_MAX={lp:.22,hp:.36,lk:.26,hk:.42,cp:.2,ck:.22,p3:.42,k3:.46,jp:9,jk:9};
+const TS_MIN={lp:2.2,lk:2.2,hp:1.9,hk:1.8,p3:1.8,k3:1.8};   // Polish 9b: extra moves never play in slow motion; originals untouched   // cap on post-hit recovery so attacks feel snappy
 // LIB = the shared fighting-animation library (Silvino's 11 clips). A fighter with lib:true gets them retargeted at load.
 const ROSTER=[
   // Delivery Wars riders (Lee's models, Mixamo-rigged). Old Fighter Z roster kept in the source kit (old_roster.js).
@@ -1477,15 +1477,15 @@ async function buildFighter(cfg){
     {const r0=new Map();for(const [t,b,r] of track)if(!r0.has(b))r0.set(b,r);let g=-1e9;for(const [t,b,r] of track){const gain=r-r0.get(b);if(gain>g){g=gain;best={r,t,b}}}}
     let wind={r:1e9,t:0};for(const [t,b,r] of track)if(b===best.b&&t<best.t&&r<wind.r)wind={r,t};
     act.stop();
-    const ts=THREE.MathUtils.clamp(best.t/(mv.peak*ATK_SPD),TS_MIN[k]||1,4.5),peak=best.t/ts,dur=Math.min(c.duration/ts,peak+RECOVER_MAX[k]);
+    const ts=THREE.MathUtils.clamp(best.t/mv.peak,1,4.5),peak=best.t/ts,dur=Math.min(c.duration/ts,peak+RECOVER_MAX[k]);
     atk[k]={act,ts,peak,su:Math.max(0,peak-.035),ac:MOVES[k].air?.3:.075,dur,reach:Math.max(best.r/WS,LOW_REACH[k]||0,B.elbows.includes(best.b)||B.knees.includes(best.b)?BODY:0),end:best.b,clipPeak:best.t,clipWind:wind.t}}
   const atkV={};for(const k of ['lp','hp','lk','hk','p3','k3']){const base=atk[k];if(!base)continue;atkV[k]=[base];
     for(const nm of (MSET&&MSET[k])||[]){const c=mv3[nm],T=MV3T[nm];if(!c||!T)continue;clips[nm]=c;const mv=MOVES[k],st=Math.max(0,T.wind-.12),cp=T.peak-st;
-      const ts=THREE.MathUtils.clamp(cp/(mv.peak*ATK_SPD),TS_MIN[k]||1,4.5),peak=cp/ts,dur=Math.min((c.duration-st)/ts,peak+RECOVER_MAX[k]),end=bone(T.end)||bone(T.end.replace('ToeBase','Foot'))||base.end;
+      const ts=THREE.MathUtils.clamp(cp/mv.peak,TS_MIN[k]||1,4.5),peak=cp/ts,dur=Math.min((c.duration-st)/ts,peak+RECOVER_MAX[k],Math.max(base.dur,peak+.12)),end=bone(T.end)||bone(T.end.replace('ToeBase','Foot'))||base.end;
       atkV[k].push(Object.assign({},base,{act:mixer.clipAction(c),clip:nm,st,ts,peak,su:Math.max(0,peak-.035),dur,end,clipPeak:T.peak,clipWind:T.wind}))}}
   const spV={};for(const x of ((SPECIALS[cfg.id]||{}).seq||[])){const [k,nm]=x.split(':');const base=atk[k];if(!nm||!base||(atkV[k]||[]).some(e=>e.clip==nm))continue;
-    const c=mv3[nm],T=MV3T[nm];if(!c||!T)continue;clips[nm]=c;const mv=MOVES[k],st=Math.max(0,T.wind-.12),cp=T.peak-st,ts=THREE.MathUtils.clamp(cp/(mv.peak*ATK_SPD),TS_MIN[k]||1,4.5),peak=cp/ts;
-    spV[x]=Object.assign({},base,{act:mixer.clipAction(c),clip:nm,st,ts,peak,su:Math.max(0,peak-.035),dur:Math.min((c.duration-st)/ts,peak+RECOVER_MAX[k]),end:bone(T.end)||bone(T.end.replace('ToeBase','Foot'))||base.end,clipPeak:T.peak,clipWind:T.wind})}
+    const c=mv3[nm],T=MV3T[nm];if(!c||!T)continue;clips[nm]=c;const mv=MOVES[k],st=Math.max(0,T.wind-.12),cp=T.peak-st,ts=THREE.MathUtils.clamp(cp/mv.peak,TS_MIN[k]||1,4.5),peak=cp/ts;
+    spV[x]=Object.assign({},base,{act:mixer.clipAction(c),clip:nm,st,ts,peak,su:Math.max(0,peak-.035),dur:Math.min((c.duration-st)/ts,peak+RECOVER_MAX[k],Math.max(base.dur,peak+.12)),end:bone(T.end)||bone(T.end.replace('ToeBase','Foot'))||base.end,clipPeak:T.peak,clipWind:T.wind})}
   mixer.stopAllAction();idle.reset().play();
   if(cfg.gloves){const re=/Hand(Thumb|Index|Middle|Ring|Pinky)/;Object.values(clips).forEach(c=>c.tracks=c.tracks.filter(t=>!re.test(t.name)));   // don't crush the glove by curling fingers
     const skl=sk&&sk.skeleton,rest=b=>{const i=skl.bones.indexOf(b),pi=skl.bones.indexOf(b.parent);if(pi<0)return null;
