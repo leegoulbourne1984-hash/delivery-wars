@@ -845,10 +845,10 @@ const FX_GEN=`
   vec4 fxm=texture2D(uFx,vUv);
   float smk=(vUv.x>uSm.x&&vUv.x<uSm.z&&vUv.y>uSm.y&&vUv.y<uSm.w)?fxm.g:0.,sw=fxm.g-smk;
   vec2 uw=vUv;uw.x+=sw*(sin(uT*1.6+vUv.y*55.)*.0016+sin(uT*.85+vUv.x*31.)*.0010);uw.y+=sw*sin(uT*1.25+vUv.x*40.)*.0012;   // leaves sway
-  float n1=0.,n2=0.;if(smk>0.){vec2 sp=(vUv-uSm.xy)/(uSm.zw-uSm.xy);n1=vn(sp*vec2(4.,3.5)-vec2(sin(uT*.3)*.3,uT*.45));n2=vn(sp*vec2(9.,8.)-vec2(uT*.08,uT*.9));
-    uw+=smk*vec2((n1-.5)*.007+sin(uT*1.1+sp.y*9.)*.0015,(n2-.5)*.006);}   // smoke churns upward
+  float n1=0.,n2=0.;if(smk>0.){vec2 sp=(vUv-uSm.xy)/(uSm.zw-uSm.xy);n1=vn(sp*vec2(4.,3.5)-vec2(sin(uT*.6)*.4,uT*1.3));n2=vn(sp*vec2(9.,8.)-vec2(uT*.2,uT*2.4));
+    uw+=smk*vec2((n1-.5)*.018+sin(uT*2.6+sp.y*9.)*.004,(n2-.5)*.015);}   // smoke churns upward
   vec4 texelColor=mapTexelToLinear(texture2D(map,uw));
-  texelColor.rgb=mix(texelColor.rgb,texelColor.rgb*(.8+.42*(n1*.6+n2*.4)),smk);
+  texelColor.rgb=mix(texelColor.rgb,texelColor.rgb*(.62+.8*(n1*.6+n2*.4)),smk);
   if(uCy.z>0.){float ca=0.;vec3 cc=vec3(0.);   // clouds drift, only over painted sky
     for(int i=0;i<3;i++){float fi=float(i);vec2 sz=vec2((.075+.025*fi)*uCy.w,(.11+.03*fi)*uCy.z);
       vec2 ps=vec2(fract(.17+.37*fi+uT*(.0035+.0012*fi))*1.3-.15,uCy.x+uCy.y*(.25-.25*fi));
@@ -881,16 +881,16 @@ function arenaGen(L,far,mid){const F=L.fx;
     const m=fxSprite(T_AGLOW,col,pos,ww,hh,op,isF?-2:-1);m.userData.k=k;m.userData.nx=1+Math.random()*(k==='x'?2:6);m.userData.v=1;const mu=(isF?far:mid).material.userData.fxU;if((k==='l'||k==='x')&&mu){const L=mu.uL.value.find(q=>q.z===0);if(L){L.set(x/2240,1-y/H,Math.min(w,h)*.5,1);m.userData.L=L}}AFX.hal.push(m)});
   if(F.spill){const[x,col,op]=F.spill,p=layerPt(zf,-200,800,1000,x,500),k=(40+15)/50/((40-zf)/50);
     const sp=fxSprite(T_AGLOW,parseInt(col,16),new THREE.Vector3(p.x*k,.04,-15),40,8,op,-1);sp.rotation.x=-Math.PI/2;sp.userData.k='p';AFX.hal.push(sp)}
-  AFX.puff=[];(F.puff||[]).forEach(([ly,x,y],e)=>{for(let j=0;j<7;j++){const m=fxSprite(T_PUFF,0xeae6ec,new THREE.Vector3(),1,1,.3,-1,THREE.NormalBlending);
+  AFX.puff=[];(F.puff||[]).forEach(([ly,x,y],e)=>{for(let j=0;j<11;j++){const m=fxSprite(T_PUFF,0xf2eef2,new THREE.Vector3(),1,1,.3,-1,THREE.NormalBlending);
     m.userData.k='puff';Object.assign(m.userData,{x,y,j,e,isF:ly==='far'});AFX.puff.push(m)}});
   AFX.gen=true;AFX.on=L.id}
 const T_PUFF=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   [[64,70,40,.55],[46,62,26,.4],[82,58,28,.4],[60,44,24,.35],[76,80,22,.3]].forEach(([cx,cy,r,a])=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
   return new THREE.CanvasTexture(c)})();
 function puffTick(t){const L=LEVELS[LVL];if(!AFX.puff||!AFX.puff.length||!L)return;const zm=ARENA3D.mid+.25,mr=L.midR,H=L.fx.mid.H,s=(40-zm)/50,px=IW*s*(2240/1600)/2240;
-  AFX.puff.forEach(m=>{const d=m.userData,life=3.4,a=((t+d.e*1.3)/life+d.j/7)%1;
-    const p=layerPt(zm,mr[0],mr[1],H,d.x+Math.sin(t*.9+d.j*2.1)*10*a+a*a*28,d.y-a*230);m.position.copy(p);
-    const sz=(55+120*a)*px;m.scale.set(sz,sz,1);m.rotation.z=d.j*1.7+a*.9;m.material.opacity=.32*Math.sin(Math.PI*Math.min(1,a*1.15))*(1-a*.35)})}
+  AFX.puff.forEach(m=>{const d=m.userData,life=2.1,a=((t+d.e*.7)/life+d.j/11)%1;
+    const p=layerPt(zm,mr[0],mr[1],H,d.x+Math.sin(t*1.8+d.j*2.1)*16*a+a*a*40,d.y+30-a*330);m.position.copy(p);
+    const sz=(70+200*a)*px;m.scale.set(sz,sz,1);m.rotation.z=d.j*1.7+a*.9;m.material.opacity=.55*Math.sin(Math.PI*Math.min(1,a*1.1))*(1-a*.3)})}
 function arenaGenTick(dt){const U=AFX.u,t=(AFX.t+=dt);U.uT.value=t;puffTick(t);
   if(t>AFX.nextS){const k=t-AFX.nextS;U.uSign.value=k<.3?(Math.random()<.5?.45:1):1;if(k>.3)AFX.nextS=t+8+Math.random()*10}
   if(t>AFX.nextN){const k=t-AFX.nextN;U.uNeon.value=k<.22?(Math.random()<.6?.55:1):1;if(k>.22)AFX.nextN=t+4+Math.random()*6}
