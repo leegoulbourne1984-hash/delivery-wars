@@ -1203,7 +1203,8 @@ function atkOf(f,x){if(!x)return null;const i=x.indexOf(':');if(i<0)return f.atk
   return ((f.atkV&&f.atkV[k])||[]).find(e=>e.clip==nm)||(f.spV&&f.spV[x])||f.atk[k]}
 function spSig(c){const g=c.sig;if(!g)return;tn(g[1],.42,g[0],.13,g[2]);tn(g[1]*1.5,.34,'square',.05,g[2]*1.5);setTimeout(()=>tn(g[2],.25,g[0],.09,g[2]*.5),140);ns(.3,.22)}
 function spHitSnd(c,i){const g=c.sig;if(!g)return;tn(g[3]*(1+.22*i),.2,'triangle',.16,g[3]*.45);if(i>=2)tn(g[3]*.5,.35,g[0],.1,g[3]*.2)}
-function spName(f,c){const el=$('spn');if(!el||!c.name)return;el.textContent=c.name;el.style.setProperty('--c',c.colors.flash);el.style.setProperty('--g','#'+new THREE.Color(c.colors.glow).getHexString());
+const SPN_SHOW=false;   // Lee 2026-12-15: no move name on screen
+function spName(f,c){const el=$('spn');if(!SPN_SHOW||!el||!c.name)return;el.textContent=c.name;el.style.setProperty('--c',c.colors.flash);el.style.setProperty('--g','#'+new THREE.Color(c.colors.glow).getHexString());
   el.className=f===F[sel]?'l':'r';void el.offsetWidth;el.className+=' on'}
 function superOf(f){if(f._sup)return f._sup;const r=f.cfg||{},base=SUPERS[r.super]||SUPERS.mega_punch,SP=SPECIALS[r.id];
   let tw=r.superTweak||{};if(SP){const n=SP.seq.length;tw=Object.assign({anim:SP.seq[0],combo:SP.seq,comboBoxer:SP.seq,damage:SP.dmg,name:SP.name,sig:SP.sig,colors:SPX(SP.col),
