@@ -589,7 +589,7 @@ body.paused #tc{opacity:.3}body.paused #tc *{pointer-events:none!important}
 /* ===== payout screen: Lee's premium art, same layout and sizes as before (visual only) ===== */
 #pyh1,#pyh2{padding:0;background:none;border:none;box-shadow:none;-webkit-text-stroke:0;transform:none;line-height:0}
 #pyh1{animation-name:pslam3}#pyh2{animation-name:pslam3}@keyframes pslam3{0%{opacity:0;transform:scale(3)}100%{opacity:1;transform:scale(1)}}
-#pyvic{height:21vh;max-width:42vw;object-fit:contain;filter:drop-shadow(0 .5vh .7vh #000a)}
+#pyvic{height:15vh;max-width:40vw;object-fit:contain;filter:drop-shadow(0 .5vh .7vh #000a)}
 #pycash{height:14.5vh;max-width:36vw;object-fit:contain;margin-top:-2.5vh;filter:drop-shadow(0 .5vh .7vh #000a)}
 #pystack{position:absolute;left:0;right:0;bottom:0;margin:0 auto;height:15vh;filter:drop-shadow(0 .5vh .8vh #000a);animation:pbob 2.4s ease-in-out infinite}
 #pylbl{font-style:italic;padding:.15em .6em .1em;background:none;border-style:solid;border-color:#0000;border-width:0 2.4vh;border-radius:0;border-image:var(--pyfl) 0 39 fill / 0 2.4vh stretch}
@@ -624,7 +624,7 @@ body.paused #tc{opacity:.3}body.paused #tc *{pointer-events:none!important}
 </div>
 <div id="lab" class="s"><div id="lhead"><button class="b" id="lback">&#8592; MENU</button><div id="ltitle">MOVE TEST <span id="lnow">Idle</span></div><div id="lwho"><button data-w="both" class="on">ALL</button></div><button class="b" id="lspd">SPEED 1×</button></div>
 <div id="lfoot"><div id="lmoves"></div><div id="lrep"></div></div></div>
-<div id="res" class="s tb"><div id="kpar"></div><h1 id="rt"></h1><div id="ctl"></div><div id="pay"><div id="pyL"><div id="pyh1"><img id="pyvic" alt="VICTORY!"></div><div id="pyh2"><img id="pycash" alt="CASH IN!"></div>
+<div id="res" class="s tb"><div id="kpar"></div><h1 id="rt"></h1><div id="ctl"></div><div id="pay"><div id="pyL"><div id="pyh1"><img id="pyvic" alt="YOU WIN!"></div><div id="pyh2"><img id="pycash" alt="CASH IN!"></div>
 <div id="pystk"><i id="pyray"></i><img id="pystack" alt=""></div>
 <div id="pylbl">TOTAL COINS EARNED</div><div id="pytot"><img class="lau laul" alt=""><img class="pc" alt=""><b id="pyn">0</b><img class="lau laur" alt=""></div>
 <div id="pybtn"><button id="pycol" disabled>COLLECT COINS</button><button id="pylv" class="pynav">LEVEL SELECT</button><button id="pymm" class="pynav">MAIN MENU</button></div></div>
@@ -1984,10 +1984,10 @@ const TALLY={tm:[],ph:0,iv:0};
 // Lee's six 3D icons; rewards without their own icon borrow the closest one
 const PAY_IC={'👊':'GLOVE','🔥':'FLAME','🏆':'TROPHY','👑':'CROWN','⏱️':'STOPWATCH','💰':'MONEYBAG','🎯':'TROPHY','⚡':'FLAME','💥':'GLOVE','💪':'GLOVE','⭐':'CROWN','😈':'FLAME'};
 function payIc(e){const k=PAY_IC[e];return k?'<img src="'+ASSET['PAY_IC_'+k]+'" alt="">':e}
-function payArt(){if(payArt.done)return;payArt.done=1;const s=(id,k)=>{const e=$(id);if(e)e.src=ASSET[k]};s('pyvic','PAY_VICTORY');s('pycash','PAY_CASHIN');s('pystack','PAY_COINSTACK');
+function payArt(){if(payArt.done)return;payArt.done=1;const s=(id,k)=>{const e=$(id);if(e)e.src=ASSET[k]};s('pyvic','BAN_WIN');s('pycash','PAY_CASHIN');s('pystack','PAY_COINSTACK');
   document.querySelectorAll('#pytot .laul').forEach(e=>e.src=ASSET.PAY_LAUREL_L);document.querySelectorAll('#pytot .laur').forEach(e=>e.src=ASSET.PAY_LAUREL_R);
   const r=document.documentElement.style;[['--pyfp','FRAME_PANEL'],['--pyft','FRAME_TOTAL'],['--pyfl','FRAME_LABEL'],['--pyfw','FRAME_WALLET'],['--pybt','BUTTON_GOLD']].forEach(([v,k])=>r.setProperty(v,'url('+ASSET['PAY_'+k]+')'))}
-setTimeout(()=>{payArt();Object.keys(ASSET).filter(k=>k.startsWith('PAY_')).forEach(k=>{const i=new Image();i.src=ASSET[k]})},5000);   // fetched early so the win screen never pops in
+setTimeout(()=>{payArt();Object.keys(ASSET).filter(k=>k.startsWith('PAY_')&&k!='PAY_VICTORY').forEach(k=>{const i=new Image();i.src=ASSET[k]})},5000);   // fetched early so the win screen never pops in
 function tallyClear(){TALLY.tm.forEach(clearTimeout);TALLY.tm=[];clearInterval(TALLY.iv);TALLY.iv=0;TALLY.ph=0}
 function tallyAt(ms,fn){TALLY.tm.push(setTimeout(()=>{if(G.scr=='res')fn()},ms))}
 const fmtN=n=>Math.round(n).toLocaleString('en-GB');
@@ -2023,10 +2023,10 @@ function payPt(el,fx){const r=el.getBoundingClientRect();return[r.left+r.width*(
 function payBump(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 function payShake(p){const e=$('pay');e.style.setProperty('--sh',(2+4*Math.min(p,3))+'px');payBump(e,'shk')}
 function payFlash(){payBump($('pyfl'),'on')}
-const PAYSND={punch:p=>{tn(150+30*Math.min(p,3),.2,'sine',.45,45);ns(.07+.05*Math.min(p,3),.14+.06*Math.min(p,3));ding(2300+Math.random()*300,.16,.35);if(p>=1)ding(3150,.13,.45,.06);if(p>=2)ding(4200,.1,.5,.12)},
-  tick:k=>ding(1500+1700*k,.06,.06),coin:k=>ding(1700+2000*k+Math.random()*150,.09,.16),
+const PAYSND={punch:p=>{tn(150+30*Math.min(p,3),.2,'sine',.45,45);ns(.07+.05*Math.min(p,3),.14+.06*Math.min(p,3));ding(2300+Math.random()*300,.3,.4);if(p>=1)ding(3150,.26,.5,.06);if(p>=2)ding(4200,.2,.55,.12)},
+  tick:k=>{ding(1500+1700*k,.17,.08);ding(2300+1700*k,.08,.06,.012)},coin:k=>{ding(1700+2000*k+Math.random()*150,.26,.2);ding(2500+2000*k,.12,.14,.02)},
   hard:()=>{tn(95,.7,'sawtooth',.3,32);tn(190,.5,'square',.15,60);ns(.5,.4);[1568,2093,2637,3136,4186].forEach((f,i)=>ding(f,.2,.9,.05+i*.05))},
-  register:()=>{COINSND.kaching();setTimeout(kaching,120)}};
+  register:()=>{ding(1568,.38,.7);ding(2093,.34,.7,.05);ding(2637,.32,.8,.1);ding(3136,.24,.8,.15);ns(.15,.3);setTimeout(kaching,120);setTimeout(()=>ding(4186,.2,.6),180)}};
 function payCount(el,from,to,ms,k0,k1){const n=Math.max(4,Math.min(22,Math.round(ms/35)));for(let i=1;i<=n;i++)tallyAt(ms*i/n,()=>{el.textContent=fmtN(from+(to-from)*i/n);if(i%2)PAYSND.tick(k0+(k1-k0)*i/n)})}
 function tallyStart(won,all){payArt();tallyClear();pfxClear();const res=$('res');res.classList.toggle('pay',!!won);$('cwal').className='';if(!won)return;
   const E=G.earn||{rows:[],amt:0},rows=E.rows||[],tot=E.amt||0,b0=COINS.before??COINS.n-tot,ic=ASSET.PAY_COIN,L=LEVELS[LVL];
