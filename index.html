@@ -799,8 +799,8 @@ const LOOPING=['idle','walk_fwd','walk_bck'];
 // idles/idles.glb        Lee's emotes: victory taunts (TAUNT below) and the select-screen boxing bounce
 // crouch/, flip/, shared_moves/  crouch, somersault jump, women's fight stance
 // Hit reactions, block push-back, recoil and the backstep dodge are procedural layers on top (HRX, recoil(), DODGE).
-const TAUNT={asda:'being_cocky',justeat:'happy_hand_gesture',pizza:'angry_point',tesco:'shaking_head_no',uber:null,amazon:'boxing',
-  doordash:'pointing_forward',royalmail:'arm_stretching',dpd:null,lycra:'being_cocky',gopuff:'angry_point',ups:'shaking_head_no'};   // null = the shared victory clip
+const TAUNT={asda:null,justeat:null,pizza:null,tesco:null,uber:null,amazon:null,
+  doordash:null,royalmail:null,dpd:null,lycra:null,gopuff:null,ups:null};   // Lee 12-16: everyone celebrates arms raised (shared victory clip); old emotes in tools/patch_pol2.py   // null = the shared victory clip
 // procedural hit reactions: [bone, lean away from the hit (rad), twist (rad)], parents first; T = length (s)
 const HRX={T:{head:.34,gut:.4,spin:.48},
   head:[['Spine2',.1,.04],['Neck',.28,.22],['Head',.26,.22]],
