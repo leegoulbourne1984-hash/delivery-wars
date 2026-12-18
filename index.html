@@ -646,6 +646,11 @@ body.f #bonb{display:block}
 #bonb.off .b1,#bonb.off .b2{animation:bonout .3s ease-in both}
 @keyframes bonin{0%{opacity:0;transform:scale(2.6) rotate(-4deg)}100%{opacity:1;transform:scale(1) rotate(-4deg)}}
 @keyframes bonout{0%{opacity:1;transform:scale(1) rotate(-4deg)}100%{opacity:0;transform:scale(1.4) rotate(-4deg)}}
+
+/* ---- HUD names v4 (Lee 2026-12-18): bigger, plain bold sans, white with black outline ---- */
+#hud .hn{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900;font-style:normal;letter-spacing:.02em;
+  font-size:max(17px,calc(100*var(--s)));color:#fff;-webkit-text-stroke:max(3px,calc(14*var(--s))) #000;paint-order:stroke fill;
+  text-shadow:0 2px 0 #000,0 0 3px #000}
 </style></head><body>
 <div id="sbg"><div class="bl"></div><div id="sbw"><img id="sbi" alt=""><div id="fx7"></div></div><div id="vg7"></div><div id="glow7"></div><div id="du7" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div></div>
 <canvas id="c"></canvas><canvas id="elx"></canvas>
