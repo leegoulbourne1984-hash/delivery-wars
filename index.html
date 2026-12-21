@@ -2636,12 +2636,14 @@ function mapFit(){const W=innerWidth,H=innerHeight,k=LVLS.k=Math.min(H/941,W/167
   const pad=LVLS.pad=40,st=(vw-pad)/4.5;MAP.gap=Math.round(st*.085);MAP.cw=st-MAP.gap;LVLS.vMin=0;/* Lee's arena reference: card 1 at the far left, arrow over its edge */const cs=MAP.cw/520,ch=476*cs;const sp=getComputedStyle($('lsafe')),sl=(parseFloat(sp.paddingLeft)||0)/k,sr=(parseFloat(sp.paddingRight)||0)/k;LVLS.sl=sl;LVLS.sr=sr;   // 4 full cards + half of the 5th fill the width
   const c=$('mcard'),bw=Math.round(vw*.95),bh=LVLS.bh=172,by=941-44-bh,top=LVLS.top=Math.round(Math.max(214,Math.min(by-60-ch,(214+by-60-ch)/2+20))),win=$('mwin');win.style.left='0px';win.style.width=vw+'px';win.style.top=(top-60)+'px';win.style.height=(ch+190)+'px';$('mtrack').style.left='0px';$('mtrack').style.top='60px';
   $('mtrack').querySelectorAll('.lcard').forEach((b,i)=>{b.style.left=cardX(i)+'px';b.style.setProperty('--cs',cs)});LVLS.wx=0;
-  const ay=top+(ch-100*cs)/2-52;$('mprev').style.left=(10+sl)+'px';$('mnext').style.left=(vw-114-sr)+'px';$('mprev').style.top=ay+'px';$('mnext').style.top=ay+'px';$('mback').style.left=(vw-136-sr)+'px';$('mprog').style.right=(158+sr)+'px';$('mhd').style.left=(30+sl)+'px';
+  const ay=top+(ch-100*cs)/2-52;$('mprev').style.left=(10+sl)+'px';{const g=18,last=LEVELS.length-1,lw=MAP.cw*(isBonusLvl(last)?1.1:1),st=MAP.cw+MAP.gap;LVLS.aL=10+sl+104+g;   // first card starts after the left arrow
+    const offMax=last*st+lw-(vw-114-sr-g);LVLS.vMax=Math.max(MAP.n-4,(offMax+.25*st)/st)}   // last card ends before the right arrow
+  $('mnext').style.left=(vw-114-sr)+'px';$('mprev').style.top=ay+'px';$('mnext').style.top=ay+'px';$('mback').style.left=(vw-136-sr)+'px';$('mprog').style.right=(158+sr)+'px';$('mhd').style.left=(30+sl)+'px';
   LVLS.bmax=bw;c.style.height=bh+'px';c.style.top=by+'px';barLayout(bw,bh);mapPlace();mapCard(LVLS.cur)}
-function cardOff(v){const st=cardStep();return v*st-LVLS.pad-Math.min(1,Math.max(0,v))*(.25*st-LVLS.pad)}   // scrolled: a quarter of the previous card peeks in on the left
+function cardOff(v){const st=cardStep(),a=LVLS.aL||LVLS.pad;return v*st-a-Math.min(1,Math.max(0,v))*(.25*st-a)}   // scrolled: a quarter of the previous card peeks in on the left
 function mapPlace(){const off=cardOff(LVLS.v),st=cardStep();$('mtrack').style.transform=`translateX(${-off}px)`;
   
-  barPtr(off);$('mprev').classList.toggle('off',LVLS.vt<=LVLS.vMin+.01);$('mnext').classList.toggle('off',LVLS.vt>=MAP.n-4);mapDraw()}
+  barPtr(off);$('mprev').classList.toggle('off',LVLS.vt<=LVLS.vMin+.01);$('mnext').classList.toggle('off',LVLS.vt>=LVLS.vMax-.01);mapDraw()}
 const gauCan=()=>COINS.n>=GAU_FEE;
 function bonusFee(b){let f=b.querySelector('.bfee');if(!GAU_FEE){if(f)f.remove();return}if(!f){f=document.createElement('span');f.className='bfee';f.innerHTML='<img alt=""><b></b><i></i>';f.querySelector('img').src=ASSET.COIN_ICON;b.appendChild(f)}
   const ok=gauCan();f.classList.toggle('no',!ok);f.querySelector('b').textContent=GAU_FEE+' COINS';f.querySelector('i').textContent=ok?'TO ENTER':'NEED '+(GAU_FEE-COINS.n)+' MORE'}
@@ -2691,13 +2693,13 @@ function lvlEnter(){LVLS.busy=0;if(BFX.cv)setTimeout(bfxStart,50);[450,1500].for
     // swipe the cards (a short tap still presses a card); lets go onto the nearest card pair
     $('mwin').addEventListener('pointerdown',e=>{LVLS.drag={x:e.clientX,v:LVLS.v,lx:e.clientX,lt:performance.now(),vel:0};LVLS.dragged=false});
     addEventListener('pointermove',e=>{const D=LVLS.drag;if(!D||G.scr!='lvl')return;const dx=e.clientX-D.x;if(Math.abs(dx)>12)LVLS.dragged=true;if(!LVLS.dragged)return;
-      const now=performance.now(),st=cardStep()*LVLS.k;D.vel=-(e.clientX-D.lx)/st/Math.max(1,now-D.lt)*1000;D.lx=e.clientX;D.lt=now;LVLS.v=Math.max(LVLS.vMin-.3,Math.min(MAP.n-3.7,D.v-dx/st));LVLS.vt=LVLS.v;mapPlace()});
-    addEventListener('pointerup',()=>{const D=LVLS.drag;if(!D)return;LVLS.drag=null;if(LVLS.dragged){const t=Math.round(LVLS.v+Math.max(-2,Math.min(2,D.vel*.25)));LVLS.vt=t<0?LVLS.vMin:Math.min(MAP.n-4,t);setTimeout(()=>LVLS.dragged=false,0)}})}
+      const now=performance.now(),st=cardStep()*LVLS.k;D.vel=-(e.clientX-D.lx)/st/Math.max(1,now-D.lt)*1000;D.lx=e.clientX;D.lt=now;LVLS.v=Math.max(LVLS.vMin-.3,Math.min(LVLS.vMax+.3,D.v-dx/st));LVLS.vt=LVLS.v;mapPlace()});
+    addEventListener('pointerup',()=>{const D=LVLS.drag;if(!D)return;LVLS.drag=null;if(LVLS.dragged){const t=Math.round(LVLS.v+Math.max(-2,Math.min(2,D.vel*.25)));LVLS.vt=t<0?LVLS.vMin:t>=Math.floor(LVLS.vMax)?LVLS.vMax:t;setTimeout(()=>LVLS.dragged=false,0)}})}
   const h=homeLevel();tr.querySelectorAll('.lcard').forEach((b,i)=>{b.classList.toggle('done',done.includes(i));b.classList.toggle('home',i===h);const rc=ROSTER[rivalIdx(i)],f=F[rivalIdx(i)];b.querySelector('.vs img').src=isBonusLvl(i)?ASSET.PAY_IC_GLOVE:(rc&&ASSET['PIN_'+rc.id.toUpperCase()])||f&&f.face||'';const ri0=b.querySelector('.vs i');if(isBonusLvl(i)){ri0.textContent='GAUNTLET';b.classList.add('bonus');bonusDeco(b)}const ri=b.querySelector('.vs i');if(rc)ri.textContent=rc.name});capFit();
   $('mprog').textContent='COLLECTED '+done.length+' / '+campTotal();
   tr.querySelectorAll('.lcard').forEach((b,i)=>b.classList.toggle('fresh',i===G.stampNew));G.stampNew=null;
   const back=LVLS.last!=null&&LVLS.last!==homeLevel(),nx=back?LVLS.last:mapNext();LVLS.cur=nx;mapFit();   // Lee: after a fight, show the level just played; first visit: Morley's in the middle
-  LVLS.vt=LVLS.v=back?(nx===0?LVLS.vMin:Math.max(0,Math.min(nx-1,MAP.n-4))):LVLS.vMin;mapPlace();mapCard(nx,true);lvlMark()}
+  LVLS.vt=LVLS.v=back?(nx===0?LVLS.vMin:Math.max(0,Math.min(nx-1,LVLS.vMax))):LVLS.vMin;mapPlace();mapCard(nx,true);lvlMark()}
 // v12 heading: SELECT ARENA on a dark brush stroke, crown above, yellow swoosh under (Lee's reference)
 function mhdBuild(){let sd=19;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;let top='',bot='';
   for(let x=10;x<=630;x+=14){top+=` ${x},${(10+r()*10+(x>560?(x-560)*.25:0)).toFixed(1)}`;bot=` ${x},${(104+r()*12-(x>540?(x-540)*.4:0)).toFixed(1)}`+bot}
@@ -2753,7 +2755,7 @@ function mapCard(i,pop){const L=LEVELS[i];if(!L)return;lbgSet(i);{const bl=isBon
   const rc=isBonusLvl(i)?null:ROSTER[rivalIdx(i)];if(isBonusLvl(i))$('mriv').innerHTML='BEAT ALL <b class="g7">'+GAUNTLET.length+'</b> IN A ROW';else $('mriv').textContent=rc?rc.name:'?';$('mcard').classList.toggle('bon',isBonusLvl(i));$('mcash').textContent=isBonusLvl(i)?'$'+(GAU_PAY.clear+GAU_PAY.each*GAUNTLET.length):'$'+MAP.pay(i);
   const home=i===homeLevel();$('mcard').classList.toggle('home',home);$('mplay').disabled=home;barPtr(cardOff(LVLS.v));requestAnimationFrame(()=>{const over=(t,sec)=>{const a=t.getBoundingClientRect(),b=sec.getBoundingClientRect();return a.width>0&&a.left+t.scrollWidth*(a.width/(t.offsetWidth||1))>b.right+1};if(!LVLS.refit&&(over($('mshop'),$('ms1'))||over($('mriv'),$('ms2'))||over($('mcash'),$('ms3')))){LVLS.refit=1;barLayout(LVLS.bmax,LVLS.bh||144);LVLS.refit=0}})}   // device safety net: text wider than measured -> re-measure   // no FIGHT on your own HOME TURF
 function mapPick(i){if(i===LVLS.cur||i<0||i>=LEVELS.length||i===homeLevel())return;LVLS.cur=i;snd('ui');mapCard(i,true);lvlMark();
-  if(i===0)LVLS.vt=LVLS.vMin;else if(i<LVLS.vt)LVLS.vt=i;else if(i>LVLS.vt+3)LVLS.vt=Math.min(MAP.n-4,i-3)}   // keep the pick fully in view
+  if(i===0)LVLS.vt=LVLS.vMin;else if(i<LVLS.vt)LVLS.vt=i;else if(i>LVLS.vt+3||i==LEVELS.length-1)LVLS.vt=i==LEVELS.length-1?LVLS.vMax:Math.min(LVLS.vMax,i-3)}   // keep the pick fully in view
 function mapStep(d){const c=LVLS.cur,vt=Math.round(LVLS.vt),h=homeLevel();   // arrows: move the pick street by street (stepping over your home turf)
   if(d>0&&vt+3<c){LVLS.vt=vt+1;return}if(d<0&&vt>c){LVLS.vt=vt-1;return}   // scrolled away from the pick: come back first
   let t=c+d;if(t===h)t+=d;if(t>=0&&t<LEVELS.length)mapPick(t);else snd('bl')}
