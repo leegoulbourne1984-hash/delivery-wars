@@ -1852,7 +1852,7 @@ function comboNext(C){const f=C.f,d=C.d,c=C.cfg,k=C.seq[C.i],h=atkOf(f,k),clip=h
   // step in so the next hit reaches: stand at most this move's reach from the opponent
   C.x0=f.x;const gap=(d.x-f.x)*f.dir,want=Math.max(1.4,Math.min(gap,hitWant(h,d)));C.x1=d.x-f.dir*want;
   snd('sw2');if(C.i==1)vox(f,'grunt')}
-function comboFinish(C,last){const f=C.f,d=C.d,c=C.cfg,h=C.h;splEnd(d,d.hp<=0);if(f===F[sel]&&(d.hp<=0||d.A.combo_fall))coinEarn(d,'sp');
+function comboFinish(C,last){const f=C.f,d=C.d,c=C.cfg,h=C.h;splEnd(d.hp<=0);if(f===F[sel]&&(d.hp<=0||d.A.combo_fall))coinEarn(d,'sp');
   if(d.hp<=0){G.kdPaid=1;knockDown(d,f)}else{d.kx=f.dir*c.knockback;d.stun=.7;if(d.A.combo_fall){d.st='kd';d.t=0;play(d,'combo_fall',{fade:.04,ts:1.25,restart:true})}else{d.st='hit';d.t=0;play(d,'hit_reaction',{fade:.04,restart:true})}}
   f.st='srec';f.t=0;f.srecT=c.recoverTime;C.a.timeScale=h.ts*.8;C.ph=3;C.t3=0;C.i=0;G.camT=null;endFist(f)}   // camera eases back out as they fall
 function comboStart(C,p){const f=C.f,d=C.d,c=C.cfg;C.seq=comboSeq(f,c);splDark();
@@ -2093,7 +2093,7 @@ function turnTick(f,dt){const u=f.turn;if(u.pv){const a=f.A[u.pv.name],c=a.getCl
 // Match decided: celebration ~3 s with the camera pushing in -> results. Round only: shorter celebration, stars update, next round. Equal health: DRAW, nobody celebrates.
 function endTick(dt){const E=G.end,R=ANN,p=F[sel],o=F[opp];E.t+=dt;
   F.forEach(f=>{if(f.down)downTick(f,dt)});
-  if(E.ban&&E.rt>=E.banOff){annHide(E.ban,'fade',.18);E.ban=null}
+  if(E.ban&&E.rt>=E.banOff){annHide(E.ban,'fade',.18);E.ban=null;SPLS.gc=.18}
   if(E.floorAt==null){if(E.kind=='ko'?F.filter(f=>f.down).every(f=>f.st=='down'):E.rt>=R.time.hold)E.floorAt=E.rt}
   // only the whole challenge ends in YOU WIN + celebration; a beaten opponent leads straight into the next one
   const crown=w=>{E.stage=2;E.w=w;E.decAt=E.rt;E.final=true;
@@ -2985,8 +2985,8 @@ function elxTick(dt){const cv=ELX.c||(ELX.c=$('elx')),W=innerWidth,H=innerHeight
 // One sheet stands between the painted arena and the fighters (a wall behind them + a skin on the floor): it darkens or lights
 // up the scene only, never the fighters. dark/glow = strength; in/out = seconds; r = size of the dark area (share of screen height).
 const SPL={dark:.95,darkIn:.07,hold:.12,darkOut:.85,r:.62,grow:1.9,
-  glow:1,glowIn:.05,glowPeak:1,glowRest:.86,glowOut:.4,glowMax:6,z:-6,bolts:9};
-const SPLS={dk:0,dt:0,dph:0,gl:0,gt:0,gph:0,g0:0,d0:0,lose:null,x:0,y:0,warm:0,b:[]};
+  glow:1,glowIn:.05,glowMax:6,z:-6,bolts:9};
+const SPLS={dk:0,dt:0,dph:0,gl:0,gt:0,gph:0,gc:null,d0:0,x:0,y:0,warm:0,b:[]};
 const SPLM=(()=>{const X=45,Z=SPL.z,g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute([-X,.02,Z, X,.02,Z, X,40,Z, -X,40,Z, -X,.02,32, X,.02,32],3));g.setIndex([0,1,2,0,2,3,4,5,1,4,1,0]);
   const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
@@ -3005,16 +3005,15 @@ const SPLB=(()=>{const N=SPL.bolts*2*14,g=new THREE.BufferGeometry(),ix=[];
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
   m.frustumCulled=false;m.renderOrder=-.4;m.visible=false;S.add(m);return m})();
 function splDark(){SPLS.dph=1;SPLS.dt=0;SPLS.b.length=0}
-function splEnd(d,ko){SPLS.dph=2;SPLS.dt=0;SPLS.d0=SPLS.dk;if(ko){SPLS.gph=1;SPLS.gt=0;SPLS.lose=d}}
-function splReset(){Object.assign(SPLS,{dk:0,dph:0,gl:0,gph:0,lose:null,warm:3});SPLS.b.length=0;SPLM.visible=SPLB.visible=false}
+function splEnd(ko){SPLS.dph=2;SPLS.dt=0;SPLS.d0=SPLS.dk;if(ko){SPLS.gph=1;SPLS.gt=0;SPLS.gc=null}}
+function splReset(){Object.assign(SPLS,{dk:0,dph:0,gl:0,gph:0,gc:null,warm:3});SPLS.b.length=0;SPLM.visible=SPLB.visible=false}
 function splBolt(b,cx,cy){const a=b.a,r0=b.r0,tx=cx+b.ox,ty=cy+b.oy;b.pts=jag(cx+Math.cos(a)*r0*1.5,cy+Math.sin(a)*r0,tx,ty,13,r0*.3);b.jt=.035}
 function splTick(dt){const L=SPLS,A=SPL,on=G.scr=='fight'&&F.length&&!BON.on;if(!on){if(L.dph||L.gph)splReset();SPLM.visible=SPLB.visible=false;return}
   let grow=1;
-  if(L.dph==1){L.dt+=dt;L.dk=Math.min(1,L.dt/A.darkIn);if(!G.cine)splEnd(null,false)}
+  if(L.dph==1){L.dt+=dt;L.dk=Math.min(1,L.dt/A.darkIn);if(!G.cine)splEnd(false)}
   else if(L.dph==2){L.dt+=dt;const fast=L.gph>0,k=Math.max(0,Math.min(1,fast?L.dt/.12:(L.dt-A.hold)/A.darkOut)),e=k*k*(3-2*k);L.dk=L.d0*(1-e);grow=1+A.grow*(1-(1-k)*(1-k));if(k>=1){L.dph=0;L.dk=0}}
-  if(L.gph==1){L.gt+=dt;const u=Math.min(1,L.gt/A.glowIn),v=Math.max(0,Math.min(1,(L.gt-A.glowPeak)/.4));L.gl=A.glow*u*(1-(1-A.glowRest)*v);
-    if(L.gt>.3&&(!L.lose||L.lose.st=='down'||L.gt>A.glowMax)){L.gph=2;L.gt=0;L.g0=L.gl}}   // the body has landed: back to normal
-  else if(L.gph==2){L.gt+=dt;const k=Math.min(1,L.gt/A.glowOut);L.gl=L.g0*(1-k*k*(3-2*k));if(k>=1){L.gph=0;L.gl=0;L.lose=null}}
+  if(L.gph){L.gt+=dt;L.gl=A.glow*Math.min(1,L.gt/A.glowIn);if(L.gc!=null)L.gc-=dt;   // full strength while the K.O. logo is up
+    if((L.gc!=null&&L.gc<=0)||!G.end||L.gt>A.glowMax){L.gph=0;L.gl=0;L.gc=null}}   // logo gone: cut on that frame, no fade
   const act=L.dk>0||L.gl>0||L.b.length>0;if(L.warm>0)L.warm--;SPLM.visible=act||L.warm>0;SPLB.visible=L.b.length>0||L.warm>0;   // warm: drawn invisibly at round start so the first special never stutters
   if(!SPLM.visible)return;
   const p=F[sel],o=F[opp],U=SPLM.material.uniforms,q=scr({x:(p.x+o.x)/2,y:(p.y+o.y)*.25},1.75),pr=R.getPixelRatio();
