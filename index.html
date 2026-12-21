@@ -557,6 +557,8 @@ body.paused #tc{opacity:.3}body.paused #tc *{pointer-events:none!important}
 #mframe::before{left:14px;clip-path:polygon(0 0,0 100%,100% 100%)}
 #mframe::after{right:14px;clip-path:polygon(100% 0,100% 100%,0 100%)}
 #mcard .dv{background:linear-gradient(#ffe066,#e0a000)!important;height:62%!important}
+#mcard.bon #mframe::before,#mcard.bon #mframe::after{display:none}
+#mcard.bon #mitem{transform:rotate(35deg) scale(.62);transform-origin:50% 50%;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.55))}
 
 /* Polish 6 (2026-12-14): premium arcade controls */
 .ab{width:30%;height:30%;border:calc(var(--s)*.022) solid transparent;opacity:.82;transition:opacity .25s,transform .07s,filter .07s,box-shadow .07s;font-size:calc(var(--s)*.1);
