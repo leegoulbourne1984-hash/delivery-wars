@@ -146,7 +146,7 @@ body.f #tc{display:flex}
 @keyframes spgo{to{transform:scale(1.8);opacity:0}}
 #sfx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) 60%,#5fd8ff55,#001a5a99 70%);opacity:0;z-index:2}
 #sfx{background:radial-gradient(circle at var(--x,50%) 55%,#ffffff 0%,var(--fc,#bfeaff) 18%,color-mix(in srgb,var(--fc,#bfeaff) 45%,transparent) 45%,transparent 80%)}
-#sfx.on{animation:sfx .55s ease-out}#sfx.lo{animation-duration:.3s}@keyframes sfx{0%{opacity:.18}100%{opacity:0}}@keyframes sfxlo{0%{opacity:.18}100%{opacity:0}}#sfx.on.lo{animation-name:sfxlo}
+#sfx.on{animation:sfx .55s ease-out}#sfx.lo{animation-duration:.3s}@keyframes sfx{0%{opacity:var(--op,.18)}100%{opacity:0}}@keyframes sfxlo{0%{opacity:var(--op,.18)}100%{opacity:0}}#sfx.on.lo{animation-name:sfxlo}
 #lab_open{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));font-size:14px;padding:.3em .8em;margin:0;background:linear-gradient(#8fe3ff,#3aa0ff);box-shadow:0 4px 0 #1d5fb0}
 #lab{justify-content:space-between;pointer-events:none}#lab>*{pointer-events:auto}
 #lhead{width:100%;display:flex;align-items:center;gap:10px;padding:8px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
@@ -1852,10 +1852,10 @@ function comboNext(C){const f=C.f,d=C.d,c=C.cfg,k=C.seq[C.i],h=atkOf(f,k),clip=h
   // step in so the next hit reaches: stand at most this move's reach from the opponent
   C.x0=f.x;const gap=(d.x-f.x)*f.dir,want=Math.max(1.4,Math.min(gap,hitWant(h,d)));C.x1=d.x-f.dir*want;
   snd('sw2');if(C.i==1)vox(f,'grunt')}
-function comboFinish(C,last){const f=C.f,d=C.d,c=C.cfg,h=C.h;if(f===F[sel]&&(d.hp<=0||d.A.combo_fall))coinEarn(d,'sp');
+function comboFinish(C,last){const f=C.f,d=C.d,c=C.cfg,h=C.h;splEnd(d,d.hp<=0);if(f===F[sel]&&(d.hp<=0||d.A.combo_fall))coinEarn(d,'sp');
   if(d.hp<=0){G.kdPaid=1;knockDown(d,f)}else{d.kx=f.dir*c.knockback;d.stun=.7;if(d.A.combo_fall){d.st='kd';d.t=0;play(d,'combo_fall',{fade:.04,ts:1.25,restart:true})}else{d.st='hit';d.t=0;play(d,'hit_reaction',{fade:.04,restart:true})}}
   f.st='srec';f.t=0;f.srecT=c.recoverTime;C.a.timeScale=h.ts*.8;C.ph=3;C.t3=0;C.i=0;G.camT=null;endFist(f)}   // camera eases back out as they fall
-function comboStart(C,p){const f=C.f,d=C.d,c=C.cfg;C.seq=comboSeq(f,c);
+function comboStart(C,p){const f=C.f,d=C.d,c=C.cfg;C.seq=comboSeq(f,c);splDark();
   if(comboDmg(C)){comboFinish(C);return}comboReact(C);C.i=1;comboNext(C);
   G.camT={z:c.comboZoom,x:(f.x+d.x)/2*WS,y:(f.y+2.05)*WS,s:c.comboZoomSpeed}}
 function comboHit(C){const f=C.f,d=C.d,c=C.cfg,h=C.h,i=C.i,pw=c.comboPower[i],p=endPos(h,f);comboPop(f,i+1);recoil(d,f.dir,i>=2?2:1);hrStart(d,f.dir,['head','gut','spin'][i%3],1.1);G.zp=Math.max(G.zp||0,IMPACT.zoom[1]);
@@ -1868,7 +1868,7 @@ function lightningFX(p,pw,i){const I=SC.intensity,n=Math.round((5+5*i)*I);
   for(let j=0;j<n;j++)later(rnd(0,.22+.08*i),()=>efx({tex:T_ARCS[Math.random()*6|0],pos:p.clone().add(V3(rnd(-3.5,3.5)*pw,rnd(-3,3.5)*pw,.4)),s0:rnd(1.4,2.8)*pw,s1:rnd(1.8,3.4)*pw,life:rnd(.07,.15),flicker:1,stretch:1.6,ro:24,col:j%3?SC.mid:SC.core}));
   for(let j=0;j<Math.round(4*i*I);j++){const a=rnd(0,6.28),sp=rnd(14,40)*pw;efx({tex:T_STREAK,pos:p.clone(),s0:rnd(.35,.6),s1:.2,life:rnd(.3,.6),vel:V3(Math.cos(a)*sp,Math.sin(a)*sp,0),grav:20,stretch:5,align:1,ro:22,col:SC.core})}}
 function cineRecover(dt){const C=G.cine;C.t3+=dt;G.dark=Math.max(0,1-C.t3/C.cfg.envReturn);if(C.t3>=C.cfg.envReturn){G.cine=null;G.dark=0;clearQ();G.superCD=G.clock+.4}}   // short cooldown: no accidental second super
-function flashCSS(big,c,col){const el=$('sfx');el.style.setProperty('--x',(G.flashX/IW*100+50)+'%');el.style.setProperty('--fc',col||c.colors.flash);el.className='';void el.offsetWidth;el.className=big?'on':'on lo'}
+function flashCSS(big,c,col){const el=$('sfx');el.style.setProperty('--x',(G.flashX/IW*100+50)+'%');el.style.setProperty('--fc',col||c.colors.flash);el.style.setProperty('--op',col?0:.18);el.className='';void el.offsetWidth;el.className=big?'on':'on lo'}
 const PUNCH_OF={lk:'lp',hk:'hp',ck:'cp',k3:'p3',jk:'jp'};   // punchOnly fighters (boxers): every kick button throws the matching punch
 function mv3Pick(f,k){const L=f.atkV&&f.atkV[k];if(!L||L.length<2)return;const m=f.mv3n[k]||(f.mv3n[k]={i:-1,t:-9});m.i=(k=='p3'||k=='k3'||G.clock-m.t<MV3_WIN)?(m.i+1)%L.length:0;m.t=G.clock;f.atk[k]=L[m.i]}
 function mv3Reset(f){if(f.atkV)for(const k in f.atkV)f.atk[k]=f.atkV[k][0]}
@@ -2861,7 +2861,7 @@ function cfxTick(dt){
     const M=p.m.material;M.rotation+=p.spin*dt;if(p.align)M.rotation=Math.atan2(p.vel.y,p.vel.x);
     M.opacity=(p.op??1)*(1-Math.pow(k,p.fadeP||1.6))*(p.flicker?(.55+Math.random()*.45):1)}
   if(groundT>=0){groundT+=dt;const k=groundT/.55;if(k>=1){GROUND.visible=false;groundT=-1}else{const s=2+30*groundPw*(1-(1-k)*(1-k));GROUND.scale.set(s,s*.55,1);GROUND.material.opacity=1-k}}}
-function superReset(){G.cine=null;G.superCD=0;G.camT=null;G.dark=0;G.flash=0;for(let i=CFX.length-1;i>=0;i--)release(i);DEFER.length=0;GROUND.visible=false;groundT=-1;$('sfx').className=''}
+function superReset(){splReset();G.cine=null;G.superCD=0;G.camT=null;G.dark=0;G.flash=0;for(let i=CFX.length-1;i>=0;i--)release(i);DEFER.length=0;GROUND.visible=false;groundT=-1;$('sfx').className=''}
 const rnd=(a,b)=>a+Math.random()*(b-a),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const fistPt=(f,v=new THREE.Vector3())=>G.cine.h.end.getWorldPosition(v);
 const live=p=>p&&CFX.includes(p);
@@ -2903,13 +2903,13 @@ const LIGHTS=S.children.filter(o=>o.isLight);LIGHTS.forEach(l=>l.userData.base=l
 const L_AURA=new THREE.PointLight(0x5fc0ff,0,13,2),L_HIT=new THREE.PointLight(0xcfeeff,0,90,2);S.add(L_AURA,L_HIT);
 let envBack=.9,envDark=.82;
 function envTick(dt){const C=G.cine;if(C){envBack=C.cfg.envReturn;envDark=C.cfg.darkness}else G.dark=Math.max(0,G.dark-dt/envBack);
-  G.flash=Math.max(0,G.flash-dt/.55);const D=G.dark*envDark,Fl=G.flash;
+  G.flash=Math.max(0,G.flash-dt/.55);const D=G.dark*envDark,Fl=G.flash,Sl=Math.max(SPLS.dk,SPLS.gl),Fb=Fl*(1-.85*Sl);
   G.dimNow=G.dimNow||0;G.dimNow+=((G.dim||0)-G.dimNow)*Math.min(1,dt/ANN.intro.dimIn*3);if(Math.abs(G.dimNow)<1e-3)G.dimNow=0;const Dm=G.dimNow;
   if(D===0&&Fl===0&&Dm===0&&envTick.idle)return;envTick.idle=D===0&&Fl===0&&Dm===0;   // normal play: lights untouched (bright arcade look)
-  LIGHTS.forEach(l=>l.intensity=l.userData.base*(1-.3*D)*(1+.5*Fl));   // impact flash lifts the lights only a little, so bodies keep their colour
-  {const c=Math.pow(Math.max(0,1-D)*(1-Dm)+.9*Fl,2.2);A3.mats.forEach(m=>m.color.setScalar(c))}
+  LIGHTS.forEach(l=>l.intensity=l.userData.base*(1-.3*D)*(1+.5*Fb));   // impact flash lifts the lights only a little, so bodies keep their colour
+  {const c=Math.pow(Math.max(0,1-D)*(1-Dm)+.9*Fl*(1-.9*Sl),2.2);A3.mats.forEach(m=>m.color.setScalar(c))}
   const f=C&&C.ph<3&&C.f;if(f)L_AURA.position.set(f.x*WS-f.dir*1.5,(f.y+2.2)*WS,4);L_AURA.intensity=f?G.dark*(70+Math.sin(T*25)*15):0;   // a soft blue rim light only: the arena darkens behind, the fighters keep their own colours
-  L_HIT.position.set(G.flashX,4.5,6);L_HIT.intensity=Fl*120}   // gentle impact light: effects glow, bodies don't wash out
+  L_HIT.position.set(G.flashX,4.5,6);L_HIT.intensity=Fb*120}   // gentle impact light: effects glow, bodies don't wash out
 // ---- Polish 1: directional impact sparks, block shield, body recoil, camera jolt ----
 const C_HIT=[[0xffffff,0xffe08a],[0xfff4c8,0xffa53a],[0xffffff,0xff6a2a]].map(a=>a.map(h=>new THREE.Color(h)));
 const C_BLK=[0xe6f6ff,0x5cb8ff,0x1658ff].map(h=>new THREE.Color(h));
@@ -2958,7 +2958,7 @@ function frame(f,dt,frozen){
   if((f.st=='block'||f.st=='bstun')&&f.cur===f.A.block){const a=f.A.block;if(a.time>a.getClip().duration*.42)a.timeScale=0}   // hold the guard up
   f.root.position.set(f.x*WS,f.y*WS,f===F[sel]?.05:0);visShift(f,frozen?0:dt*G.ts);recoilTick(f,frozen?0:dt*G.ts);hrTick(f,frozen?0:dt*G.ts);const ms=f.st=='menu'?MENU_SCALE*(.95+.05*(1-Math.pow(1-(f.selK??1),3))):1;f.root.scale.set((f.dir>0?-1:1)*ms,ms,ms);
   const since=(performance.now()-f.em)/1000;f.fx.position.x=since<.12?Math.sin(since*90)*.06:0;
-  let em=since<.09?0x3a0808:(f.st=='bstun'?0x081830:0),ei=.45;   // (no body tint during supers: the body keeps its natural colour, only the lights and effects glow)
+  let em=since<.09&&!SPLS.dph&&!SPLS.gph?0x3a0808:(f.st=='bstun'?0x081830:0),ei=.45;   // (no body tint during supers: the body keeps its natural colour, only the lights and effects glow)
   if(em!==f.emC||ei!==f.eiC){f.mats.forEach(m=>{m.emissive.setHex(em);m.emissiveIntensity=ei});f.emC=em;f.eiC=ei}}
 // ---- Delivery Wars: special-move storm drawn over the arena (darkness, speed lines, lightning, flashes) ----
 const ELX={c:null,bolts:[],hit:0,pf:0};
@@ -2969,7 +2969,7 @@ function scr(f,h){const p=new THREE.Vector3(f.x*WS,(f.y+h)*WS,0).project(cam);re
 function elxTick(dt){const cv=ELX.c||(ELX.c=$('elx')),W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   const x=cv.getContext('2d'),on=G.scr=='fight'&&F.length,d=on?G.dark:0,fl=on?G.flash:0,C=on&&G.cine;const rise=fl>ELX.pf+.15;ELX.pf=fl;
   if(d<.02&&fl<.02&&!ELX.bolts.length){if(ELX.drew){x.clearRect(0,0,W,H);ELX.drew=0}return}ELX.drew=1;x.clearRect(0,0,W,H);
-  if(fl>.02){const tf=C?C.d:F[opp],[hx,hy]=scr(tf,2.2);ELX.hx=hx;ELX.hy=hy;const g=x.createRadialGradient(hx,hy,H*.05,hx,hy,H*.75);g.addColorStop(0,'rgba(0,0,20,0)');g.addColorStop(.3,'rgba(2,0,24,'+(.5*fl)+')');g.addColorStop(1,'rgba(0,0,16,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}   // darken around the hit so the light pops
+  if(fl>.02){const tf=C?C.d:F[opp],[hx,hy]=scr(tf,2.2);ELX.hx=hx;ELX.hy=hy;if(!SPLS.dph&&!SPLS.gph){const g=x.createRadialGradient(hx,hy,H*.05,hx,hy,H*.75);g.addColorStop(0,'rgba(0,0,20,0)');g.addColorStop(.3,'rgba(2,0,24,'+(.5*fl)+')');g.addColorStop(1,'rgba(0,0,16,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}}   // darken around the hit so the light pops
   x.save();x.globalCompositeOperation='lighter';
   if(C&&C.ph<3&&d>.05){const [px,py]=scr(C.f,2.3);
     x.strokeStyle='rgba(150,215,255,'+(.1*d)+')';x.lineWidth=1.5;for(let i=0;i<16;i++){const a=Math.random()*6.28,r0=H*(.35+Math.random()*.2);x.beginPath();x.moveTo(px+Math.cos(a)*r0,py+Math.sin(a)*r0);x.lineTo(px+Math.cos(a)*W,py+Math.sin(a)*W);x.stroke()}   // faint speed lines
@@ -2979,15 +2979,66 @@ function elxTick(dt){const cv=ELX.c||(ELX.c=$('elx')),W=innerWidth,H=innerHeight
   ELX.bolts=ELX.bolts.filter(b=>{b.t+=dt;if(b.t>b.life)return false;const k=1-b.t/b.life;
     for(const [w,c] of [[6,'rgba('+(ELX.ca||'60,130,255')+','+(.14*k)+')'],[2.4,'rgba('+(ELX.cb||'150,215,255')+','+(.4*k)+')'],[1,'rgba(255,255,255,'+(.65*k)+')']]){x.lineWidth=w*b.s;x.strokeStyle=c;x.beginPath();b.pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}
     return true});
-  if(fl>.02){const col=[[150,215,255],[255,210,110],[255,255,255]][Math.min(ELX.hit,2)];const hx=ELX.hx||W/2,hy=ELX.hy||H/2,g=x.createRadialGradient(hx,hy,0,hx,hy,H*.38);g.addColorStop(0,'rgba('+col+','+(.22*fl)+')');g.addColorStop(1,'rgba('+col+',0)');x.fillStyle=g;x.fillRect(0,0,W,H)}   // each combo hit flashes its own colour
+  if(fl>.02){const col=[[150,215,255],[255,210,110],[255,255,255]][Math.min(ELX.hit,2)];const hx=ELX.hx||W/2,hy=ELX.hy||H/2,g=x.createRadialGradient(hx,hy,0,hx,hy,H*.38);g.addColorStop(0,'rgba('+col+','+(.22*fl*(SPLS.dph||SPLS.gph?.25:1))+')');g.addColorStop(1,'rgba('+col+',0)');x.fillStyle=g;x.fillRect(0,0,W,H)}   // each combo hit flashes its own colour
   x.restore();if(ELX.bolts.length>30)ELX.bolts.splice(0,ELX.bolts.length-30)}
+// ===== Special-move lighting (Lee 2026-12-21, tools/patch_splight.py) =====
+// One sheet stands between the painted arena and the fighters (a wall behind them + a skin on the floor): it darkens or lights
+// up the scene only, never the fighters. dark/glow = strength; in/out = seconds; r = size of the dark area (share of screen height).
+const SPL={dark:.95,darkIn:.07,hold:.12,darkOut:.85,r:.62,grow:1.9,
+  glow:1,glowIn:.05,glowPeak:1,glowRest:.86,glowOut:.4,glowMax:6,z:-6,bolts:9};
+const SPLS={dk:0,dt:0,dph:0,gl:0,gt:0,gph:0,g0:0,d0:0,lose:null,x:0,y:0,warm:0,b:[]};
+const SPLM=(()=>{const X=45,Z=SPL.z,g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute([-X,.02,Z, X,.02,Z, X,40,Z, -X,40,Z, -X,.02,32, X,.02,32],3));g.setIndex([0,1,2,0,2,3,4,5,1,4,1,0]);
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    uniforms:{uC:{value:new THREE.Vector2()},uH:{value:1},uR:{value:.4},uD:{value:0},uG:{value:0}},
+    vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform vec2 uC;uniform float uH,uR,uD,uG;
+void main(){vec2 p=(gl_FragCoord.xy-uC)/uH;float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
+  p.x*=.72;float d=length(p),k=d/uR;float dk=clamp(uD*exp(-k*k*k*.95)+n*.012*uD,0.,1.);   // bell curve: dark in the middle, no edge anywhere
+  vec3 g=mix(vec3(1.,1.,.96),vec3(1.,.9,.36),smoothstep(.04,.42,d));g=mix(g,vec3(1.,.55,.09),smoothstep(.36,.95,d))+n*.012;
+  float a=uG+dk*(1.-uG);gl_FragColor=vec4(mix(vec3(.012,.008,.045),g,uG/max(a,1e-4)),a);}`}));
+  m.frustumCulled=false;m.renderOrder=-.5;m.visible=false;S.add(m);return m})();
+// lightning running in from outside: soft ribbons just in front of the dark sheet, still behind the fighters
+const SPLB=(()=>{const N=SPL.bolts*2*14,g=new THREE.BufferGeometry(),ix=[];
+  for(let r=0;r<SPL.bolts*2;r++)for(let i=0;i<13;i++){const o=(r*14+i)*3;ix.push(o,o+1,o+3,o+1,o+4,o+3,o+1,o+2,o+4,o+2,o+5,o+4)}
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*9),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*9),3));g.setIndex(ix);
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  m.frustumCulled=false;m.renderOrder=-.4;m.visible=false;S.add(m);return m})();
+function splDark(){SPLS.dph=1;SPLS.dt=0;SPLS.b.length=0}
+function splEnd(d,ko){SPLS.dph=2;SPLS.dt=0;SPLS.d0=SPLS.dk;if(ko){SPLS.gph=1;SPLS.gt=0;SPLS.lose=d}}
+function splReset(){Object.assign(SPLS,{dk:0,dph:0,gl:0,gph:0,lose:null,warm:3});SPLS.b.length=0;SPLM.visible=SPLB.visible=false}
+function splBolt(b,cx,cy){const a=b.a,r0=b.r0,tx=cx+b.ox,ty=cy+b.oy;b.pts=jag(cx+Math.cos(a)*r0*1.5,cy+Math.sin(a)*r0,tx,ty,13,r0*.3);b.jt=.035}
+function splTick(dt){const L=SPLS,A=SPL,on=G.scr=='fight'&&F.length&&!BON.on;if(!on){if(L.dph||L.gph)splReset();SPLM.visible=SPLB.visible=false;return}
+  let grow=1;
+  if(L.dph==1){L.dt+=dt;L.dk=Math.min(1,L.dt/A.darkIn);if(!G.cine)splEnd(null,false)}
+  else if(L.dph==2){L.dt+=dt;const fast=L.gph>0,k=Math.max(0,Math.min(1,fast?L.dt/.12:(L.dt-A.hold)/A.darkOut)),e=k*k*(3-2*k);L.dk=L.d0*(1-e);grow=1+A.grow*(1-(1-k)*(1-k));if(k>=1){L.dph=0;L.dk=0}}
+  if(L.gph==1){L.gt+=dt;const u=Math.min(1,L.gt/A.glowIn),v=Math.max(0,Math.min(1,(L.gt-A.glowPeak)/.4));L.gl=A.glow*u*(1-(1-A.glowRest)*v);
+    if(L.gt>.3&&(!L.lose||L.lose.st=='down'||L.gt>A.glowMax)){L.gph=2;L.gt=0;L.g0=L.gl}}   // the body has landed: back to normal
+  else if(L.gph==2){L.gt+=dt;const k=Math.min(1,L.gt/A.glowOut);L.gl=L.g0*(1-k*k*(3-2*k));if(k>=1){L.gph=0;L.gl=0;L.lose=null}}
+  const act=L.dk>0||L.gl>0||L.b.length>0;if(L.warm>0)L.warm--;SPLM.visible=act||L.warm>0;SPLB.visible=L.b.length>0||L.warm>0;   // warm: drawn invisibly at round start so the first special never stutters
+  if(!SPLM.visible)return;
+  const p=F[sel],o=F[opp],U=SPLM.material.uniforms,q=scr({x:(p.x+o.x)/2,y:(p.y+o.y)*.25},1.75),pr=R.getPixelRatio();
+  U.uC.value.set(q[0]*pr,(innerHeight-q[1])*pr);U.uH.value=innerHeight*pr;U.uR.value=(A.r+Math.min(.25,Math.abs(p.x-o.x)*.035))*grow;U.uD.value=L.dk*A.dark;U.uG.value=L.gl;
+  // lightning feeds in while it is dark and for the start of the fade
+  const cx=(p.x+o.x)/2*WS,cy=1.9*WS,feed=!L.gph&&(L.dph==1||(L.dph==2&&L.dt<.4));
+  if(feed)while(L.b.length<A.bolts){const a=rnd(-.35,Math.PI+.35);L.b.push({a,r0:rnd(6.5,9.5),ox:rnd(-1.6,1.6),oy:rnd(-2,2.2),t:-rnd(0,.12),life:rnd(.16,.26),w:rnd(.7,1.25)})}
+  const P=SPLB.geometry.attributes.position,C=SPLB.geometry.attributes.color,pa=P.array,ca=C.array;ca.fill(0);
+  L.b=L.b.filter(b=>{b.t+=dt;return b.t<b.life});
+  L.b.forEach((b,bi)=>{if(b.t<0)return;b.jt=(b.jt||0)-dt;if(!b.pts||b.jt<=0)splBolt(b,cx,cy);
+    const k=b.t/b.life,head=Math.min(1,k/.45),tail=Math.max(0,(k-.55)/.45),n=b.pts.length;   // shoots inwards, then its tail is drawn in after it
+    for(let ly=0;ly<2;ly++){const W=(ly?.055:.42)*b.w,col=ly?SC.core:SC.glow,base=(bi*2+ly)*14*9;
+      for(let i=0;i<n;i++){const u=i/(n-1),a=b.pts[Math.max(0,i-1)],c=b.pts[Math.min(n-1,i+1)],dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*W,ny=dx/l*W,j=base+i*9,z=A.z+.3+ly*.05;
+        const I=(u<=head&&u>=tail?1:0)*(.35+.65*u)*(ly?1:.75);
+        pa[j]=b.pts[i][0]+nx;pa[j+1]=b.pts[i][1]+ny;pa[j+2]=z;pa[j+3]=b.pts[i][0];pa[j+4]=b.pts[i][1];pa[j+5]=z;pa[j+6]=b.pts[i][0]-nx;pa[j+7]=b.pts[i][1]-ny;pa[j+8]=z;
+        ca[j+3]=col.r*I;ca[j+4]=col.g*I;ca[j+5]=col.b*I;if(ly){ca[j]=ca[j+6]=col.r*I*.6;ca[j+1]=ca[j+7]=col.g*I*.6;ca[j+2]=ca[j+8]=col.b*I*.6}}}});
+  P.needsUpdate=C.needsUpdate=true}
 function loop(ms){requestAnimationFrame(loop);const dt=Math.min((ms-last)/1000,.1);last=ms;T+=dt;
   if(!G.paused&&G.end)G.end.rt+=dt;
   if(G.sm&&!G.paused&&G.hs<=0){const S=G.sm;S.t+=dt;const k=(S.t-S.hold)/S.ease;G.ts=k<=0?S.ts:k>=1?1:S.ts+(1-S.ts)*k*k*(3-2*k);if(k>=1)G.sm=null}   // knockout slow motion (real seconds)
   if(!G.paused){acc+=dt;while(acc>=1/60){acc-=1/60;if(G.hs>0)G.hs-=1/60;else step(G.ts/60)}}
   if(G.scr=='sel')selTick(dt);mapTick(dt);const frozen=G.paused||G.hs>0;F.forEach(f=>frame(f,dt,frozen));
   for(let i=fx.length-1;i>=0;i--){const m=fx[i],u=m.userData;u.t+=dt;const k=u.s*(.6+u.t*7)*WS;m.scale.set(k,k,1);m.material.opacity=1-u.t/.25;if(u.t>.25){S.remove(m);m.material.dispose();fx.splice(i,1)}}
-  if(!G.paused){envTick(dt);arenaFXTick(dt);cfxTick(dt);elxTick(dt);coinTick(dt)}
+  if(!G.paused){envTick(dt);arenaFXTick(dt);cfxTick(dt);splTick(dt);elxTick(dt);coinTick(dt)}
   {const Cm=G.cam,tg=G.camT||{z:0,x:0,y:CY},r=Math.min(1,dt*(G.camT?(G.camT.s||6):3.2));Cm.z+=(tg.z-Cm.z)*r;Cm.x+=(tg.x-Cm.x)*r;Cm.y+=(tg.y-Cm.y)*r;
    const dist=40-11*Cm.z,Hv=Math.min(IH,IW/cam.aspect)*VIEW*(dist+10)/50,Wv=Hv*cam.aspect,mx=Math.max(0,IW/2-Wv/2),my=Math.max(0,IH/2-Hv/2);
    const x=THREE.MathUtils.clamp(Cm.x,-mx,mx),y=THREE.MathUtils.clamp(Cm.y,CY-my,CY+my),sh=G.shk*3;
