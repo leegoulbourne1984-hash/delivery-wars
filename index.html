@@ -2233,15 +2233,15 @@ const BON={on:0,used:0,time:10,ph:'',t:0,P:[],fly:[],chips:[],grp:null,hp:0,max:
   BAGCOL:['#0fa3a3','#ff6a13','#2fb84a','#d7263d','#f2b705','#6a3fc1']};
 function bonCanvas(){const c=document.createElement('canvas');c.width=c.height=256;return[c,c.getContext('2d')]}
 function bonTexOf(c){const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
-function bonCard(x,tone){const c=[['#d8ad72','#c2955c'],['#bf9058','#a87c47'],['#e6c088','#d4ab72']][tone],g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,256,256);
-  x.globalAlpha=.05;x.fillStyle='#fff';for(let i=0;i<256;i+=7)x.fillRect(i,0,2,256);x.globalAlpha=1;
-  const e=x.createLinearGradient(0,0,256,0);e.addColorStop(0,'#0000002e');e.addColorStop(.08,'#0000');e.addColorStop(.92,'#0000');e.addColorStop(1,'#0000002e');x.fillStyle=e;x.fillRect(0,0,256,256)}   // soft edges
-function bonTape(x,vert,cross){x.fillStyle='#e9cf9c';const s=(X,Y,W,H)=>{x.fillRect(X,Y,W,H);x.fillStyle='#ffffff40';x.fillRect(X+(W>H?0:6),Y+(W>H?6:0),W>H?W:8,W>H?8:H);x.fillStyle='#e9cf9c'};
-  if(vert)s(108,0,40,70);else{s(0,108,256,40);if(cross)s(108,0,40,256)}}
+function bonCard(x,tone){const c=[['#e39c2c','#d68d22'],['#bd7619','#a96714'],['#f3b443','#e9a535']][tone],g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,256,256);   // Amazing Bay cardboard
+  x.globalAlpha=.04;x.fillStyle='#fff';for(let i=0;i<256;i+=9)x.fillRect(i,0,2,256);x.globalAlpha=1;
+  x.strokeStyle='#7a4a0c66';x.lineWidth=3;x.strokeRect(1.5,1.5,253,253)}   // crisp crease along every edge
+function bonTape(x,top){const s=(X,Y,W,H)=>{x.fillStyle='#f6dc9ecc';x.fillRect(X,Y,W,H);x.fillStyle='#ffffff55';x.fillRect(X+3,Y,4,H)};
+  if(top)s(116,0,24,256);else s(116,0,24,46)}   // a narrow strip over the top edge, like the painted boxes
 function bonTextures(){if(BON.tex)return BON.tex;const T={};const mk=(tone,f)=>{const [c,x]=bonCanvas();bonCard(x,tone);f&&f(x);return bonTexOf(c)};
-  T.front=mk(0,x=>bonTape(x,true));T.side=mk(1);T.top=mk(2,x=>{x.fillStyle='#0000004a';x.fillRect(0,126,256,4);bonTape(x,false)});
-  T.hfront=mk(0,x=>{bonTape(x,true);x.fillStyle='#e9cf9c';x.fillRect(0,170,256,30);x.fillStyle='#ffffff40';x.fillRect(0,176,256,7)});   // HEAVY: banded with extra tape
-  T.hside=mk(1,x=>{x.fillStyle='#d9bd88';x.fillRect(0,170,256,30)});T.htop=mk(2,x=>{x.fillStyle='#0000004a';x.fillRect(0,126,256,4);bonTape(x,false,true)});T.bag={};return BON.tex=T}
+  T.front=mk(0,x=>bonTape(x,false));T.side=mk(1);T.top=mk(2,x=>{x.fillStyle='#7a4a0c55';x.fillRect(0,127,256,3);bonTape(x,true)});
+  T.hfront=mk(0,x=>{bonTape(x,false);x.fillStyle='#f6dc9ecc';x.fillRect(0,196,256,22)});   // HEAVY: one extra band of tape
+  T.hside=mk(1,x=>{x.fillStyle='#f6dc9e99';x.fillRect(0,196,256,22)});T.htop=mk(2,x=>{x.fillStyle='#7a4a0c55';x.fillRect(0,127,256,3);bonTape(x,true);x.fillStyle='#f6dc9ecc';x.fillRect(0,116,256,24)});T.bag={};return BON.tex=T}
 function bonBagTex(col){const T=bonTextures();if(T.bag[col])return T.bag[col];const mk=(sh,zip)=>{const [c,x]=bonCanvas();const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,col);g.addColorStop(1,col);x.fillStyle=g;x.fillRect(0,0,256,256);
     x.fillStyle='#000000'+sh;x.fillRect(0,0,256,256);const hl=x.createLinearGradient(0,0,0,256);hl.addColorStop(0,'#ffffff30');hl.addColorStop(.5,'#fff0');hl.addColorStop(1,'#0000002a');x.fillStyle=hl;x.fillRect(0,0,256,256);
     x.fillStyle='#161616';x.fillRect(0,0,256,12);x.fillRect(0,244,256,12);x.fillRect(0,0,12,256);x.fillRect(244,0,12,256);   // black piping
@@ -2250,9 +2250,9 @@ function bonBagTex(col){const T=bonTextures();if(T.bag[col])return T.bag[col];co
 function bonRound(w,h,d,r){const g=new THREE.BoxGeometry(w,h,d,6,6,6),p=g.attributes.position,n=g.attributes.normal,v=new THREE.Vector3(),c=new THREE.Vector3(),o=new THREE.Vector3(),hw=w/2-r,hh=h/2-r,hd=d/2-r;
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(THREE.MathUtils.clamp(v.x,-hw,hw),THREE.MathUtils.clamp(v.y,-hh,hh),THREE.MathUtils.clamp(v.z,-hd,hd));o.subVectors(v,c);
     if(o.lengthSq()<1e-9)o.fromBufferAttribute(n,i);o.normalize();p.setXYZ(i,c.x+o.x*r,c.y+o.y*r,c.z+o.z*r);n.setXYZ(i,o.x,o.y,o.z)}return g}
-function bonPiece(kind,i){const K=BON.KIND[kind],T=bonTextures(),geo=bonRound(K.w,K.h,K.d,K.bag?.32:.16);let mats;const M=(map,r)=>new THREE.MeshStandardMaterial({map,roughness:r,metalness:0});
+function bonPiece(kind,i){const K=BON.KIND[kind],T=bonTextures(),geo=bonRound(K.w,K.h,K.d,K.bag?.32:.035);let mats;const M=(map,r)=>new THREE.MeshStandardMaterial({map,roughness:r,metalness:0});
   if(K.bag){const b=bonBagTex(BON.BAGCOL[i%BON.BAGCOL.length]),fr=M(b.fr,.6),sd=M(b.sd,.6),tp=M(b.tp,.6);mats=[sd,sd,tp,sd,fr,fr]}
-  else{const h=K.heavy,fr=M(h?T.hfront:T.front,.88),sd=M(h?T.hside:T.side,.9),tp=M(h?T.htop:T.top,.85);mats=[sd,sd,tp,sd,fr,fr]}
+  else{const h=K.heavy,fr=M(h?T.hfront:T.front,.82),sd=M(h?T.hside:T.side,.85),tp=M(h?T.htop:T.top,.8);mats=[sd,sd,tp,sd,fr,fr]}
   const m=new THREE.Mesh(geo,mats);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;
   if(K.bag){const hd=new THREE.Mesh(new THREE.TorusGeometry(K.w*.2,.09,8,16,Math.PI),new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.5}));hd.position.y=K.h/2-.05;hd.castShadow=true;m.add(hd)}
   const ry=(Math.random()<.5?-1:1)*(.22+Math.random()*.16),fw=K.w*Math.cos(ry)+K.d*Math.abs(Math.sin(ry))*.55;
@@ -2284,7 +2284,7 @@ function bonBreak(q,dir,lv){q.dead=1;const R=Math.random;BON.fly.push({q,vx:dir*
   bonChips(q,dir);bonRip(q.K.bag);G.shk=Math.max(G.shk,.45);camHit(dir,1);
   spark(new THREE.Vector3(q.x,q.y+bonH(q)/2,2),1.6,0);q.mats.forEach(m=>{m.transparent=true})}
 const BCHIP=new THREE.PlaneGeometry(.42,.32);let BCHIPM=null;
-function bonChips(q,dir,_){if(!BCHIPM)BCHIPM=[0xc99d63,0xa97a45,0xe2c58e,0xf4f1e8].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,side:THREE.DoubleSide}));const R=Math.random,n=q.K.bag?8:14;
+function bonChips(q,dir,_){if(!BCHIPM)BCHIPM=[0xe39c2c,0xbd7619,0xf3b443,0xf6dc9e].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,side:THREE.DoubleSide}));const R=Math.random,n=q.K.bag?8:14;
   for(let i=0;i<n;i++){const m=new THREE.Mesh(BCHIP,BCHIPM[i%4]);m.position.set(q.x+(R()-.5)*q.w,q.y+R()*bonH(q),q.z+1);BON.grp.add(m);
     BON.chips.push({m,vx:dir*(2+7*R())+(R()-.5)*4,vy:5+9*R(),vz:(R()-.2)*5,vr:[(R()-.5)*16,(R()-.5)*16,(R()-.5)*16],t:0,life:1.6+R()})}
   if(BON.chips.length>140)BON.chips.splice(0,BON.chips.length-140).forEach(c=>BON.grp.remove(c.m))}
