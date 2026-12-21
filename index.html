@@ -851,8 +851,11 @@ const GETUP={lie:.3,time:.8};   // after a combo knockdown: time on the floor, g
 const PIVOT_TS=1.35;   // pivot step speed   // after a combo knockdown: time on the floor, get-up speed
 const CROUCH_TS=4;
 const PUNCHY=k=>k=='lp'||k=='hp'||k=='cp'||k=='p3'||k=='jp';
-const LOW_REACH={cp:1.5,ck:1.65,p3:2.0,k3:2.2,jp:1.9,jk:2.3};
+const LOW_REACH={lp:1.8,hp:1.8,cp:1.75,ck:1.75,p3:2.0,k3:2.2,jp:1.9,jk:2.3};
 const LUNGE={p3:.7,k3:.6};
+// Contact: hits count within reach + slack. step = furthest an attacker slides in while winding up, back/fwd = furthest the drawn
+// body is nudged at the moment of impact, sink = how far a fist/foot sinks into the body, air = extra room for jump attacks.
+const HIT={slack:.55,step:1.3,speed:11,back:1.1,fwd:.7,sink:.1,air:.35};
 const ATTACK_DRIFT=.5;   // holding forward while attacking keeps creeping forward at this share of walk speed   // finishers step in so they reach after the pushback of the first two hits   // crouch attacks always reach a close opponent (fighters can't stand closer than BODY)   // crouch-down speed (x the clip's own speed)
 const RECOVER_MAX={lp:.22,hp:.36,lk:.26,hk:.42,cp:.2,ck:.22,p3:.42,k3:.46,jp:9,jk:9};
 const TS_MIN={lp:2.2,lk:2.2,hp:1.9,hk:1.8,p3:1.8,k3:1.8};   // Polish 9b: extra moves never play in slow motion; originals untouched   // cap on post-hit recovery so attacks feel snappy
@@ -908,7 +911,7 @@ const DODGE={dbl:.26,dur:.3,dist:2.3,inv:.2,hop:1.1};   // double-tap window, le
 const WRIST_KEEP=.35;   // gloved fighters keep this share of the animation's wrist bend
 const FIGHTER_H=7.6, FEMALE_H=.95, FACE_TURN=.12;   // FEMALE_H: women slightly shorter than men   // height in world units; slight turn toward camera (0 = pure profile)
 const WALK_FWD=2.3, WALK_BCK=1.9;     // target walk speeds (arena units/s)
-const BODY=1.75;                      // minimum distance between fighters
+const BODY=2.0;                      // minimum distance between fighters
 const ARENA=5.4;
 // ---- WINNER STAYS ON: the change-over between opponents (seconds / arena units) ----
 // after = wait once the body lands, fade = defeated fighter fades out, refill = player's bars refill, enterAt = newcomer launches,
@@ -1652,8 +1655,8 @@ async function buildFighter(cfg){
   {const used=sk.geometry.index?new Uint8Array(pos.count):null;if(used)sk.geometry.index.array.forEach(k=>used[k]=1);   // only vertices still drawn
     const ys=[];for(let i=0;i<pos.count;i++){if(used&&!used[i])continue;_v.fromBufferAttribute(pos,i);sk.boneTransform(i,_v);_v.applyMatrix4(sk.matrixWorld);mn.min(_v);mx.max(_v);ys.push(_v.y)}
     ys.sort((p,q)=>p-q);mn.y=ys[Math.floor(ys.length*.002)];mx.y=ys[Math.ceil(ys.length*.999)-1];}   // soles and head top from the body itself, so a few stray vertices can't lift the rider off the floor
-  const sc=FIGHTER_H*(cfg.sex=='f'?FEMALE_H:1)/(mx.y-mn.y);norm.scale.setScalar(sc);{const fb=['LeftFoot','RightFoot'].map(n=>model.getObjectByName('mixamorig'+n));   // stand centred over the feet, so every rider is on the same floor line
-    if(fb[0]&&fb[1]){const p0=fb[0].getWorldPosition(new THREE.Vector3()),p1=fb[1].getWorldPosition(new THREE.Vector3());mn.x=mx.x=(p0.x+p1.x)/2;mn.z=mx.z=(p0.z+p1.z)/2}}
+  const sc=FIGHTER_H*(cfg.sex=='f'?FEMALE_H:1)/(mx.y-mn.y);{const fb=['LeftFoot','RightFoot'].map(n=>model.getObjectByName('mixamorig'+n));   // stand centred over the feet, so every rider is on the same floor line
+    if(fb[0]&&fb[1]){const p0=fb[0].getWorldPosition(new THREE.Vector3()),p1=fb[1].getWorldPosition(new THREE.Vector3());mn.x=mx.x=(p0.x+p1.x)/2;mn.z=mx.z=(p0.z+p1.z)/2}}norm.scale.setScalar(sc);   // measure first, then scale (measuring after scaled the offset twice)
   norm.position.set(-(mn.x+mx.x)/2*sc,-mn.y*sc,-(mn.z+mx.z)/2*sc);root.updateMatrixWorld(true);
   addBag(model,cfg,mats);Object.assign(clips,makeJumpClips(model));   // jump (straight up) + squat built from this skeleton; flips below
   if(flip){const hn=B0hips(model),ht=clips.idle.tracks.find(t=>t.name===hn+'.position'),hl=ht?[ht.values[0],ht.values[1],ht.values[2]]:model.getObjectByName(hn).position.toArray();
@@ -1677,6 +1680,8 @@ async function buildFighter(cfg){
   // facing: walk_fwd direction is "forward"; rotate it to -X (facing left), then a touch toward camera
   const f0=walk.walk_fwd?walk.walk_fwd.dir:new THREE.Vector3(-1,0,0);
   yaw.rotation.y=Math.atan2(f0.z,f0.x)-Math.PI+FACE_TURN;root.updateMatrixWorld(true);
+  if(clips.walk_fwd){mixer.stopAllAction();const a=mixer.clipAction(clips.walk_fwd);a.reset().play();a.time=0;mixer.update(0);root.updateMatrixWorld(true);   // same body position for everyone, whatever their stance (a wide stance used to set Royal Mail back)
+    const dx=-.05*WS-B.hips.getWorldPosition(_v).x;norm.position.add(_v.set(dx,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),-yaw.rotation.y));a.stop();idle.reset().play();mixer.update(0);root.updateMatrixWorld(true)}
   const fwd=new THREE.Vector3(-1,0,0);
   // knockout: keep the fall on the fighting line (remove drift toward/away from camera), soften backward travel,
   // and find when the fall really starts and when the body reaches the floor.
@@ -1715,6 +1720,13 @@ async function buildFighter(cfg){
   const spV={};for(const x of ((SPECIALS[cfg.id]||{}).seq||[])){const [k,nm]=x.split(':');const base=atk[k];if(!nm||!base||(atkV[k]||[]).some(e=>e.clip==nm))continue;
     const c=mv3[nm],T=MV3T[nm];if(!c||!T)continue;clips[nm]=c;const mv=MOVES[k],st=Math.max(0,T.wind-.12),cp=T.peak-st,ts=THREE.MathUtils.clamp(cp/mv.peak,TS_MIN[k]||1,4.5),peak=cp/ts;
     spV[x]=Object.assign({},base,{act:mixer.clipAction(c),clip:nm,st,ts,peak,su:Math.max(0,peak-.035),dur:Math.min((c.duration-st)/ts,peak+RECOVER_MAX[k],Math.max(base.dur,peak+.12)),end:bone(T.end)||bone(T.end.replace('ToeBase','Foot'))||base.end,clipPeak:T.peak,clipWind:T.wind})}
+  // contact data: furthest point of the striking limb at the moment of impact, measured from the fighter's own position
+  const fwdOf=b=>-bonePos(b,_v).x/WS;let front=.3;
+  {const limb=b=>{const n=b.name.replace(/^mixamorig[:_]?/,''),s=n.startsWith('Left')?'Left':'Right';return (/Arm|Hand/.test(n)?['ForeArm','Hand','HandMiddle3','HandMiddle4']:['Leg','Foot','ToeBase','Toe_End']).map(q=>bone(s+q)).filter(Boolean)};
+    const seen=new Set();for(const a of [...Object.values(atk),...Object.values(atkV).flat(),...Object.values(spV)]){if(seen.has(a)||!a.end)continue;seen.add(a);
+      mixer.stopAllAction();a.act.reset().play();a.act.time=a.st||0;mixer.update(0);root.updateMatrixWorld(true);const h0=fwdOf(B.hips);a.act.time=a.clipPeak;mixer.update(0);root.updateMatrixWorld(true);
+      a.vis=-1e9;for(const b of limb(a.end)){const r=fwdOf(b);if(r>a.vis){a.vis=r;a.visY=_v.y/WS}}a.vis+=cfg.gloves&&/Arm|Hand/.test(a.end.name)?.16:.08;a.lunge=Math.max(0,fwdOf(B.hips)-h0)}
+    mixer.stopAllAction();idle.reset().play();idle.time=.2;mixer.update(0);root.updateMatrixWorld(true);const sp=bone('Spine1')||B.hips;front=fwdOf(sp)+.24}
   mixer.stopAllAction();idle.reset().play();
   if(cfg.gloves){const re=/Hand(Thumb|Index|Middle|Ring|Pinky)/;Object.values(clips).forEach(c=>c.tracks=c.tracks.filter(t=>!re.test(t.name)));   // don't crush the glove by curling fingers
     const skl=sk&&sk.skeleton,rest=b=>{const i=skl.bones.indexOf(b),pi=skl.bones.indexOf(b.parent);if(pi<0)return null;
@@ -1732,7 +1744,7 @@ async function buildFighter(cfg){
   const sp={f:walk.walk_fwd?walk.walk_fwd.dist/walk.walk_fwd.dur/WS:WALK_FWD,b:walk.walk_bck?walk.walk_bck.dist/walk.walk_bck.dur/WS:WALK_BCK};
   const wts={f:THREE.MathUtils.clamp(WALK_FWD/Math.max(sp.f,.01),.6,3),b:THREE.MathUtils.clamp(WALK_BCK/Math.max(sp.b,.01),.6,3)};
   S.add(root);
-  return {cfFloor,piv,cfg,name:cfg.name,report,root,yaw,fx,model,mixer,A,atk,atkV,spV,mv3n:{},mats,cur:A.idle,wts,koStart,koFloor,koTravel,dIdle,dVic:dVic==null?dIdle:dVic,winD,winClip:clips.taunt?'taunt':'victory',dWin:clips.taunt?(dTaunt==null?dIdle:dTaunt):(dVic==null?dIdle:dVic),hrB:{},yaw0:yaw.rotation.y,
+  return {front,vs:0,cfFloor,piv,cfg,name:cfg.name,report,root,yaw,fx,model,mixer,A,atk,atkV,spV,mv3n:{},mats,cur:A.idle,wts,koStart,koFloor,koTravel,dIdle,dVic:dVic==null?dIdle:dVic,winD,winClip:clips.taunt?'taunt':'victory',dWin:clips.taunt?(dTaunt==null?dIdle:dTaunt):(dVic==null?dIdle:dVic),hrB:{},yaw0:yaw.rotation.y,
     x:0,y:0,vy:0,kx:0,hp:100,lag:100,st:'idle',t:0,dir:1,did:0,stun:0,back:0,move:null,ai:{t:0,mode:'idle',d:.6,fire:null},em:0};
 }
 
@@ -1810,7 +1822,7 @@ function cineTick(dt){const C=G.cine,c=C.cfg,f=C.f,d=C.d,h=C.h,a=C.a,X=c.fx;
     (X.aura||auraFX)(f,dt,k,c);(X.fist||fistFX)(f,dt,k,c);
     if(C.t>=c.chargeTime){C.ph=2;C.k=0;C.x0=f.x;
       // lunge up to the opponent's body if they are within range; otherwise lunge the full range and whiff
-      const reachGap=C.gap<=c.range?C.gap-BODY:c.range-BODY;C.x1=f.x+f.dir*Math.max(0,reachGap);snd('whoosh')}}
+      const reachGap=C.gap<=c.range?C.gap-Math.max(1.4,hitWant(h,d)):c.range-BODY;C.x1=f.x+f.dir*Math.max(0,reachGap);snd('whoosh')}}
   else if(C.ph==2&&C.i){C.k+=dt/c.comboHitTime[C.i-1];const k=Math.min(1,C.k),e=k*k*(3-2*k);   // combo hits 2 and 3
     a.time=C.w0+(h.clipPeak-C.w0)*e;f.x=C.x0+(C.x1-C.x0)*e;
     G.camT={z:c.comboZoom,x:(f.x+d.x)/2*WS,y:(f.y+2.05)*WS,s:c.comboZoomSpeed};(X.aura||auraFX)(f,dt,1,c);(X.trail||trailFX)(f,c);
@@ -1836,7 +1848,7 @@ function comboReact(C){const d=C.d,f=C.f;d.st='hit';d.t=0;d.stun=9;d.move=null;p
 function comboNext(C){const f=C.f,d=C.d,c=C.cfg,k=C.seq[C.i],h=atkOf(f,k),clip=h.clip||MOVES[k.split(':')[0]].clip;
   play(f,clip,{fade:.05,restart:true});const a=f.A[clip];a.timeScale=0;C.w0=h.clipWind*.45;a.time=C.w0;C.a=a;C.h=h;C.k=0;
   // step in so the next hit reaches: stand at most this move's reach from the opponent
-  C.x0=f.x;const gap=(d.x-f.x)*f.dir,want=Math.max(BODY,Math.min(gap,(h.reach||1.6)*.85));C.x1=d.x-f.dir*want;
+  C.x0=f.x;const gap=(d.x-f.x)*f.dir,want=Math.max(1.4,Math.min(gap,hitWant(h,d)));C.x1=d.x-f.dir*want;
   snd('sw2');if(C.i==1)vox(f,'grunt')}
 function comboFinish(C,last){const f=C.f,d=C.d,c=C.cfg,h=C.h;if(f===F[sel]&&(d.hp<=0||d.A.combo_fall))coinEarn(d,'sp');
   if(d.hp<=0){G.kdPaid=1;knockDown(d,f)}else{d.kx=f.dir*c.knockback;d.stun=.7;if(d.A.combo_fall){d.st='kd';d.t=0;play(d,'combo_fall',{fade:.04,ts:1.25,restart:true})}else{d.st='hit';d.t=0;play(d,'hit_reaction',{fade:.04,restart:true})}}
@@ -1859,10 +1871,28 @@ const PUNCH_OF={lk:'lp',hk:'hp',ck:'cp',k3:'p3',jk:'jp'};   // punchOnly fighter
 function mv3Pick(f,k){const L=f.atkV&&f.atkV[k];if(!L||L.length<2)return;const m=f.mv3n[k]||(f.mv3n[k]={i:-1,t:-9});m.i=(k=='p3'||k=='k3'||G.clock-m.t<MV3_WIN)?(m.i+1)%L.length:0;m.t=G.clock;f.atk[k]=L[m.i]}
 function mv3Reset(f){if(f.atkV)for(const k in f.atkV)f.atk[k]=f.atkV[k][0]}
 function startAttack(f,k,chained){if(f.cfg.punchOnly&&PUNCH_OF[k])k=PUNCH_OF[k];if(!f.atk[k])return;mv3Pick(f,k);const a=f.atk[k];f.chainN=chained?f.chainN+1:1;if(!chained)f.chainType=(k=='lp'||k=='hp')?'p':(k=='lk'||k=='hk')?'k':null;f.conn=0;f.chainUntil=0;
-  f.st='atk';f.move=k;f.t=0;f.did=0;f.pend=0;f.started=G.clock;play(f,a.clip||MOVES[k].clip,{fade:.05,ts:a.ts,restart:true});if(a.st&&f.cur)f.cur.time=a.st;snd(MOVES[k].heavy?'sw2':'sw');if(MOVES[k].heavy&&Math.random()<.5)vox(f,'grunt')}
+  f.st='atk';f.move=k;f.t=0;f.slid=0;f.vh=null;f.did=0;f.pend=0;f.started=G.clock;play(f,a.clip||MOVES[k].clip,{fade:.05,ts:a.ts,restart:true});if(a.st&&f.cur)f.cur.time=a.st;snd(MOVES[k].heavy?'sw2':'sw');if(MOVES[k].heavy&&Math.random()<.5)vox(f,'grunt')}
+
+// distance between the two fighters at which this move's fist/foot rests on the opponent's body
+function hitWant(at,d){return (at.vis??at.reach)+(d.front??.3)+(at.visY<1.1?.3:0)-HIT.sink}
+const canTouch=d=>!d.down&&d.st!='kd'&&d.st!='getup'&&d.st!='fall'&&!(d.st=='dodge'&&d.t<DODGE.inv);
+// wind-up: slide in so the blow lands (only when the opponent is inside this move's range)
+function stepIn(f,o,a,dt){const g=(o.x-f.x)*f.dir,air=f.y>0,need=g-Math.max(air?0:BODY,hitWant(a,o)),left=HIT.step-(f.slid||0);
+  if(need<=0||left<=0||g>a.reach+HIT.slack||!canTouch(o)||(!air&&o.y>1.4))return;
+  const m=Math.min(need,left,HIT.speed*dt,air?1e9:need*dt/Math.max(dt,a.su-f.t));f.x+=f.dir*m;f.slid=(f.slid||0)+m}
+// jump attacks connect when the fist/foot is really on the opponent: close enough, and low enough to touch the head
+function airTouch(f,o,a){const g=(o.x-f.x)*f.dir;return g<=hitWant(a,o)+HIT.air&&f.y+(a.visY||1.3)<=o.y+3.8}
+// a jump attack stops travelling once it is over the opponent, so it comes down on them instead of sailing past
+function airHold(f,o){if(f.st!='atk'||f.did||!MOVES[f.move]||!MOVES[f.move].air||!canTouch(o)||(f.jx||0)*f.dir<=0)return false;const g=(o.x-f.x)*f.dir;return g>-.2&&g<=Math.max(.7,hitWant(f.atk[f.move],o))}
+// drawn position only: at impact the body is nudged back (long lunging kicks up close) or forward (short elbows) to meet the opponent
+function visShift(f,dt){let to=0;const o=f===F[sel]?F[opp]:F[sel],a=f.st=='atk'&&f.move&&f.atk[f.move];
+  if(a&&o&&f.y<=0&&G.scr=='fight'&&!BON.on&&a.vis!=null&&canTouch(o)){const g=(o.x-f.x)*f.dir;if(f.t<=a.peak||f.vh==null)f.vh=g>-.3&&g<=a.reach+HIT.slack?THREE.MathUtils.clamp(g-hitWant(a,o),-Math.min(HIT.back,a.lunge+.25),HIT.fwd):0;
+    const u=f.t<a.su?f.t/a.su:f.t<a.peak?1:1-Math.min(1,(f.t-a.peak)/Math.max(.05,a.dur-a.peak));to=f.vh*u*u*(3-2*u)}else f.vh=null;
+  f.vs=(f.vs||0)+(to-(f.vs||0))*Math.min(1,dt*(f.vh!=null&&f.t<=a.peak?60:20));if(Math.abs(f.vs)<1e-3)f.vs=0;f.root.position.x+=f.dir*f.vs*WS}
 
 function strike(a,d){const k=a.move,mv=MOVES[k],at=a.atk[k],dx=(d.x-a.x)*a.dir;
-  if(d.down||d.st=='kd'||d.st=='getup'||(d.st=='dodge'&&d.t<DODGE.inv)||G.ph!='fight'||dx<-.3||dx>at.reach+.55||Math.abs(a.y-d.y)>(a.y>0?3.4:1.4))return;
+  if(d.down||d.st=='kd'||d.st=='getup'||(d.st=='dodge'&&d.t<DODGE.inv)||G.ph!='fight'||dx<-.3||dx>at.reach+HIT.slack||Math.abs(a.y-d.y)>(a.y>0?3.4:1.4))return;
+  if(a.cur&&a.cur===a.A[at.clip||mv.clip]&&a.cur.time<at.clipPeak)a.cur.time=at.clipPeak;   // the hit freezes on the fully stretched punch/kick, not a frame before
   const chainHit=a.chainType&&!mv.fin&&a.chainN<3;
   if(at.end)at.end.getWorldPosition(_v);else _v.set(a.x*WS+a.dir*1.5,4.6,1);contactPt(a,d,_v);
   const blocked=d.back&&d.y<=0&&(FREE(d.st)||d.st=='bstun');
@@ -1890,7 +1920,9 @@ function upd(f,o,i,dt){
     if(k>=1){f.y=0;f.st='idle';f.t=0}}
   else if(f.st=='atk'){const a=f.atk[f.move];if(LUNGE[f.move]&&f.t<a.peak)f.x+=f.dir*LUNGE[f.move]/a.peak*dt;
     else if(fwdIn&&f.y<=0&&f.move!='cp'&&f.move!='ck')f.x+=f.dir*WALK_FWD*ATTACK_DRIFT*dt;
-    if(!f.did&&f.t>=a.su&&f.t<a.su+a.ac){f.did=1;f.pend=1}
+    const airA=MOVES[f.move].air&&f.y>0;if(!f.did&&(airA||f.t<a.su))stepIn(f,o,a,dt);
+    if(airA){if(!f.did&&f.t>=a.su&&airTouch(f,o,a)){f.did=1;f.pend=1}}   // stays live until landing
+    else if(!f.did&&f.t>=a.su&&f.t<a.su+a.ac){f.did=1;f.pend=1}
     const k=ATK.find(k=>i[k]);
     if(k&&f.conn&&f.did&&f.t>=a.peak+.02&&canChain(f,k))startAttack(f,chainNext(f,k),true);   // combo: cancel into the next hit
     else if(f.t>=a.dur){const low=f.move=='cp'||f.move=='ck',air=MOVES[f.move].air;if(f.conn&&f.chainN<3)f.chainUntil=G.clock+COMBO_WIN;f.move=null;f.t=0;
@@ -1914,7 +1946,7 @@ function upd(f,o,i,dt){
     else{const m=fwdIn?1:backIn?-1:0;if(i.u){f.jm=m;f.jkind=m>0?'jump_fwd':m<0?'jump_bck':'jump';f.st='prejump';f.t=0;play(f,'squat',{fade:.05,restart:true})}else{f.x+=m*f.dir*(m>0?WALK_FWD:WALK_BCK)*dt;f.st=m>0?'walk_f':m<0?'walk_b':'idle'}}}
   const air=f.y>0||f.vy>0;f.vy-=(air?(f.g||JUMP_GROUND_G):JUMP_GROUND_G)*dt;f.y+=f.vy*dt;if(air)f.airT=(f.airT||0)+dt;
   if(f.y<0){if(f.vy<-6)dust(f.x);f.y=0;f.vy=0;if(f.st=='jump'||f.st=='airhold'||(f.st=='atk'&&air)){f.st='land';f.t=0;f.move=null;play(f,'squat',{fade:.05,restart:true})}}   // crouch on landing, then stance
-  if(f.y>0)f.x+=(f.jx||0)*dt;else f.jx=0;
+  if(f.y>0){if(!airHold(f,o))f.x+=(f.jx||0)*dt}else f.jx=0;
   f.x+=f.kx*dt;f.kx*=Math.pow(.015,dt);f.x=Math.max(-ARENA,Math.min(ARENA,f.x))}
 
 function resumeJump(f){const k=f.jkind||'jump',J=jdef(k);f.st='jump';play(f,k,{fade:.1,ts:1/J.dur,restart:true});f.A[k].time=Math.min(.98,(f.airT||0)/J.dur)}
@@ -2905,7 +2937,7 @@ function hrTick(f,dt){const h=f.hr;if(!h||!f.hrB)return;h.t+=dt;const k=h.t/h.T;
     _hq.identity();for(let o=b.parent;o&&o!==f.root;o=o.parent)_hq.premultiply(o.quaternion);   // parent chain below the mirrored root
     _hq2.setFromAxisAngle(ZAX,-h.dir*z*e*m).multiply(_hq3.setFromAxisAngle(YAX,h.tw*y*e*m));
     b.quaternion.premultiply(_hq3.copy(_hq).invert().multiply(_hq2).multiply(_hq))}}
-function contactPt(a,d,v){v.x=(d.x-a.dir*.5)*WS;v.y=THREE.MathUtils.clamp(v.y,1.6,(d.y+3.1)*WS);v.z=0;return v}
+function contactPt(a,d,v){v.x=(d.x-a.dir*(d.front??.5))*WS;v.y=THREE.MathUtils.clamp(v.y,1.6,(d.y+3.1)*WS);v.z=0;return v}
 function recoil(d,dir,lv){const r=IMPACT.recoil[lv];d.rc={t:0,dir,x:r.x,tilt:r.tilt,T:r.t}}
 function recoilTick(f,dt){const r=f.rc;f.root.rotation.z=0;if(!r)return;r.t+=dt;const k=r.t/r.T;if(k>=1){f.rc=null;return}
   const e=Math.sin(Math.min(1,k*3.2)*Math.PI/2)*(1-k)*(1-k);f.root.position.x+=r.dir*r.x*WS*e;f.root.rotation.z=-r.dir*r.tilt*e}
@@ -2920,7 +2952,7 @@ function frame(f,dt,frozen){
   if(f.st=='lab')labTick(f);else if(!SELF_ANIM.includes(f.st))animState(f);
   const held=(G.cine&&G.cine.ph<3&&f!==G.cine.f&&!G.cine.i)||(G.frz&&G.scr=='fight');f.mixer.update(frozen||held?0:dt*G.ts);
   if((f.st=='block'||f.st=='bstun')&&f.cur===f.A.block){const a=f.A.block;if(a.time>a.getClip().duration*.42)a.timeScale=0}   // hold the guard up
-  f.root.position.set(f.x*WS,f.y*WS,f===F[sel]?.05:0);recoilTick(f,frozen?0:dt*G.ts);hrTick(f,frozen?0:dt*G.ts);const ms=f.st=='menu'?MENU_SCALE*(.95+.05*(1-Math.pow(1-(f.selK??1),3))):1;f.root.scale.set((f.dir>0?-1:1)*ms,ms,ms);
+  f.root.position.set(f.x*WS,f.y*WS,f===F[sel]?.05:0);visShift(f,frozen?0:dt*G.ts);recoilTick(f,frozen?0:dt*G.ts);hrTick(f,frozen?0:dt*G.ts);const ms=f.st=='menu'?MENU_SCALE*(.95+.05*(1-Math.pow(1-(f.selK??1),3))):1;f.root.scale.set((f.dir>0?-1:1)*ms,ms,ms);
   const since=(performance.now()-f.em)/1000;f.fx.position.x=since<.12?Math.sin(since*90)*.06:0;
   let em=since<.09?0x3a0808:(f.st=='bstun'?0x081830:0),ei=.45;   // (no body tint during supers: the body keeps its natural colour, only the lights and effects glow)
   if(em!==f.emC||ei!==f.eiC){f.mats.forEach(m=>{m.emissive.setHex(em);m.emissiveIntensity=ei});f.emC=em;f.eiC=ei}}
